@@ -50,14 +50,14 @@ Contact forms send email through the [Brevo](https://www.brevo.com/) transaction
 | `BREVO_API_KEY`      | Brevo **API key** (starts with `xkeysib-...`). Not the SMTP key.                             |
 | `BREVO_SENDER_EMAIL` | Sender address verified in Brevo (Senders & IP).                                             |
 
-**Production (Cloudflare Workers):** these are Worker runtime bindings, not build-time values. Set them as secrets/variables on the Worker (the code reads them via `import { env } from 'cloudflare:workers'`):
+**Production (Cloudflare Workers):** these are Worker runtime bindings, not build-time values. Set them on the Worker that serves formorenovations.com (Pages environment variables are a different project and are not visible to that Worker). The contact route reads `cloudflare:workers` and, with `nodejs_compat`, `process.env`. Pushing to `master` runs the Deploy workflow (`wrangler deploy`). A Pages-only build does not update this Worker.
 
 ```sh
 npx wrangler secret put BREVO_API_KEY
 npx wrangler secret put BREVO_SENDER_EMAIL
 ```
 
-or in the Cloudflare dashboard: Workers & Pages > formo-renovation > Settings > Variables and Secrets.
+or in the Cloudflare dashboard: Workers & Pages > the **formo-renovation Worker** (not the Pages project) > Settings > Variables and Secrets.
 
 **Local dev:** copy `.dev.vars.example` to `.dev.vars` (read by the Cloudflare adapter during `npm run dev` / `preview`) and fill in values. Plain `.env` (see `.env.example`) also works as a fallback in dev. Both files are git-ignored; never commit real values.
 

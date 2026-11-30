@@ -162,6 +162,19 @@ function validateSubmission(formType: string, fields: Record<string, string>): s
   return 'Unknown form type'
 }
 
+function readBrevoEnv(name: 'BREVO_API_KEY' | 'BREVO_SENDER_EMAIL'): string {
+  const fromWorker = workerEnv[name]
+  if (typeof fromWorker === 'string' && fromWorker.trim()) return fromWorker.trim()
+
+  // nodejs_compat exposes the same Worker secrets on process.env.
+  // import.meta.env is inlined at build time, so it cannot see runtime secrets.
+  const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process
+  const fromProcess = proc?.env?.[name]
+  if (typeof fromProcess === 'string' && fromProcess.trim()) return fromProcess.trim()
+
+  return ''
+}
+
 async function getNotificationEmail(): Promise<string> {
   try {
     const client = createClient({
@@ -215,8 +228,8 @@ export const POST: APIRoute = async ({ request }) => {
     })
   }
 
-  const apiKey = workerEnv.BREVO_API_KEY || import.meta.env.BREVO_API_KEY
-  const senderEmail = workerEnv.BREVO_SENDER_EMAIL || import.meta.env.BREVO_SENDER_EMAIL
+  const apiKey = readBrevoEnv('BREVO_API_KEY')
+  const senderEmail = readBrevoEnv('BREVO_SENDER_EMAIL')
 
   if (!apiKey || !senderEmail) {
     console.error('[contact] BREVO_API_KEY or BREVO_SENDER_EMAIL env vars missing')
