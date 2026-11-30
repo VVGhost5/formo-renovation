@@ -2,6 +2,7 @@
 import type {HomeContactContent, SiteSettingsContent} from '../utils/sanity'
 import {leadTrackingForPage} from '../utils/analytics'
 import {contactServiceOptions} from '../utils/serviceInterest'
+import FormPrivacyNote from './FormPrivacyNote.astro'
 
 interface Props {
 	content: HomeContactContent
@@ -84,6 +85,7 @@ const waHref = `https://wa.me/${site.whatsapp.replace(/\D/g, '')}`
           <textarea id="sc-message" placeholder="Describe your project, location, timeline and any relevant details…"></textarea>
         </div>
         <button type="submit" class="cform-submit" id="sc-submit">Send Message →</button>
+        <FormPrivacyNote text={site.formPrivacyNotice} />
       </form>
     </div>
   </div>

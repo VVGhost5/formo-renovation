@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { validateOptionalMessage, validateQuickContactFields } from '../../utils/formValidation'
 import { formatContactInput } from '../../utils/phoneMask'
+import FormPrivacyNote from './FormPrivacyNote.vue'
 
 const props = defineProps<{
   open: boolean
@@ -10,6 +11,7 @@ const props = defineProps<{
   workingHours?: string
   emailNote?: string
   whatsapp?: string
+  formPrivacyNotice?: string
 }>()
 
 const emit = defineEmits<{ close: [] }>()
@@ -206,6 +208,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
                 <span v-if="!submitting">Send Message →</span>
                 <span v-else class="cd-spinner"></span>
               </button>
+              <FormPrivacyNote :text="formPrivacyNotice" />
             </form>
           </div>
         </div>

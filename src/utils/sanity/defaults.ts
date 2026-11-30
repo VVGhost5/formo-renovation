@@ -1,3 +1,4 @@
+import {DEFAULT_FORM_PRIVACY_NOTICE} from '../formPrivacyNotice'
 import type {
 	DoorsPageContent,
 	AboutPageContent,
@@ -54,6 +55,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsContent = {
 	facebookUrl: '',
 	houzzUrl: '',
 	homestarsUrl: '',
+	formPrivacyNotice: DEFAULT_FORM_PRIVACY_NOTICE,
 }
 
 export const DEFAULT_PAGE_SEO: Record<SiteMetadataPageKey, PageSeo> = {
@@ -347,7 +349,6 @@ export const DEFAULT_DOORS_PAGE: DoorsPageContent = {
 	estimateTitle: 'Let’s talk doors.',
 	estimateLead: 'A few details. A clear next step.',
 	estimateSubmitLabel: 'Request a free estimate',
-	estimatePrivacy: 'By submitting, you agree to be contacted about your request.',
 	residentialEyebrow: 'For your home',
 	residentialTitleBefore: 'Make yourself',
 	residentialTitleEmphasis: 'at home.',

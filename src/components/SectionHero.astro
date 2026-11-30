@@ -1,12 +1,15 @@
 ---
 import type {HeroContent} from '../utils/sanity'
 import {bgStyle} from '../utils/sanity/backgrounds'
+import FormPrivacyNote from './FormPrivacyNote.astro'
+import {DEFAULT_FORM_PRIVACY_NOTICE} from '../utils/formPrivacyNotice'
 
 interface Props {
 	hero: HeroContent
+	formPrivacyNotice?: string
 }
 
-const {hero} = Astro.props
+const {hero, formPrivacyNotice = DEFAULT_FORM_PRIVACY_NOTICE} = Astro.props
 const bgStyleAttr = bgStyle(hero.backgroundImageUrl)
 ---
 
@@ -63,6 +66,7 @@ const bgStyleAttr = bgStyle(hero.backgroundImageUrl)
           <input id="hf-email" name="Email" type="email" placeholder="Email Address *" autocomplete="email" />
         </div>
         <button type="submit" class="hfo-submit" id="hf-submit">Send Message →</button>
+        <FormPrivacyNote text={formPrivacyNotice} />
       </form>
       <div class="hfo-success" id="hf-success" style="display:none;text-align:center;padding:12px 0;color:#c8a96e;font-weight:600;">
         ✓ Sent! We'll be in touch soon.

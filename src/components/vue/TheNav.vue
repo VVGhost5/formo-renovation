@@ -10,6 +10,7 @@ const props = defineProps<{
   email?: string
   workingHours?: string
   emailNote?: string
+  formPrivacyNotice?: string
 }>()
 
 const menuOpen   = ref(false)
@@ -69,6 +70,7 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
     :email="email"
     :working-hours="workingHours"
     :email-note="emailNote"
+    :form-privacy-notice="formPrivacyNotice"
     @close="closeDrawer"
   />
 </template>

@@ -5,7 +5,19 @@ export default defineType({
   name: 'siteSettings',
   title: 'Site Settings',
   type: 'document',
+  fieldsets: [{name: 'general', title: 'General info'}],
   fields: [
+    defineField({
+      name: 'formPrivacyNotice',
+      title: 'Form privacy notice',
+      type: 'text',
+      rows: 3,
+      fieldset: 'general',
+      description:
+        'Shown under every form. Keep the words “Privacy Policy” — they link to the privacy page.',
+      initialValue:
+        'We never share your details. By submitting, you agree to our Privacy Policy.',
+    }),
     defineField({
       name: 'footerDescription',
       title: 'Footer description',

@@ -343,6 +343,12 @@
   box-shadow: 0 1px 3px rgba(28,20,13,0.06);
 }
 
+.form-submit-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 #submit-review .cform { gap: 18px; }
 #submit-review .cform-row { gap: 18px; }
 

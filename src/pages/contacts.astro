@@ -13,6 +13,7 @@ import {
 } from '../utils/sanity'
 import {bgStyle} from '../utils/sanity/backgrounds'
 import {buildContactPageJsonLd} from '../utils/structuredData'
+import FormPrivacyNote from '../components/FormPrivacyNote.astro'
 
 let page = DEFAULT_CONTACTS_PAGE
 let site = DEFAULT_SITE_SETTINGS
@@ -42,7 +43,7 @@ const waHref = `https://wa.me/${site.whatsapp.replace(/\D/g, '')}`
   description="Get in touch with Formo Renovations. Free on-site consultations across Victoria and Vancouver Island, BC. Call, email, or fill in the form."
   jsonLd={pageJsonLd}
 >
-  <TheNav client:load page="contacts" phone={site.phone} email={site.email} workingHours={site.workingHours} emailNote={site.emailNote} />
+  <TheNav client:load page="contacts" phone={site.phone} email={site.email} workingHours={site.workingHours} emailNote={site.emailNote} formPrivacyNotice={site.formPrivacyNotice} />
 
   <!-- ══ HERO ══ -->
   <section id="hero" class="hero contact-page-hero">
@@ -186,7 +187,7 @@ const waHref = `https://wa.me/${site.whatsapp.replace(/\D/g, '')}`
           </div>
           <div class="form-submit-row">
             <button class="cform-submit" id="form-submit">Send Message →</button>
-            <p class="form-privacy">We never share your details. By submitting, you agree to our <a href="/privacy/">Privacy Policy</a>.</p>
+            <FormPrivacyNote text={site.formPrivacyNotice} />
           </div>
         </div>
       </div>

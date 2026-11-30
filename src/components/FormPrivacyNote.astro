@@ -1,0 +1,15 @@
+---
+import {splitFormPrivacyNotice} from '../utils/formPrivacyNotice'
+
+interface Props {
+	text?: string
+	class?: string
+}
+
+const {text, class: className = 'form-privacy'} = Astro.props
+const parts = splitFormPrivacyNotice(text)
+---
+
+<p class={className}>
+	{parts.before}<a href="/privacy/">{parts.link}</a>{parts.after}
+</p>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { validateOptionalMessage } from '../../utils/formValidation'
+import FormPrivacyNote from './FormPrivacyNote.vue'
 
 interface Review {
   _id: string
@@ -14,6 +15,7 @@ interface Review {
 
 const props = defineProps<{
   initialReviews?: Review[]
+  formPrivacyNotice?: string
 }>()
 
 const SANITY_PROJECT_ID = '9g3zb5ng'
@@ -316,7 +318,10 @@ function setRating(n: number) {
               </template>
               <template v-else>Submit Review →</template>
             </button>
-            <p class="form-privacy">Your review is moderated before publishing.</p>
+            <div class="form-submit-notes">
+              <FormPrivacyNote :text="formPrivacyNotice" />
+              <p class="form-privacy">Your review is moderated before publishing.</p>
+            </div>
           </div>
         </form>
 

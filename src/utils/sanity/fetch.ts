@@ -88,7 +88,7 @@ const SITE_Q = defineQuery(`*[_id == "siteSettings"][0]{
   testimonialsBackground{ asset, alt },
   footerDescription, phone, workingHours, email, emailNote, notificationEmail,
   whatsapp, whatsappNote, serviceArea, serviceAreaNote,
-  instagramUrl, facebookUrl, houzzUrl, homestarsUrl
+  instagramUrl, facebookUrl, houzzUrl, homestarsUrl, formPrivacyNotice
 }`)
 
 const NUMBERS_Q = defineQuery(`*[_id == "homeNumbers"][0]{
@@ -303,7 +303,7 @@ const DOORS_PAGE_Q = defineQuery(`*[_id == "doorsPage"][0]{
   stripItems, stripLocation,
   introEyebrow, introTitleBefore, introTitleEmphasis, introBody,
   introLinkLabel, introLinkHref, availabilityLabel,
-  estimateEyebrow, estimateTitle, estimateLead, estimateSubmitLabel, estimatePrivacy,
+  estimateEyebrow, estimateTitle, estimateLead, estimateSubmitLabel,
   residentialEyebrow, residentialTitleBefore, residentialTitleEmphasis, residentialLead,
   catalogResidentialLabel, catalogCommercialLabel, catalogRepairsLabel,
   residentialWideAlt, residentialWideCaption,
@@ -431,6 +431,7 @@ export function mapSiteSettings(doc: Record<string, unknown> | null): SiteSettin
 		facebookUrl: str(d.facebookUrl),
 		houzzUrl: str(d.houzzUrl),
 		homestarsUrl: str(d.homestarsUrl),
+		formPrivacyNotice: str(d.formPrivacyNotice, DEFAULT_SITE_SETTINGS.formPrivacyNotice),
 	}
 }
 
@@ -1001,7 +1002,6 @@ export function mapDoorsPage(doc: Record<string, unknown> | null): DoorsPageCont
 		estimateTitle: str(d.estimateTitle, fallback.estimateTitle),
 		estimateLead: str(d.estimateLead, fallback.estimateLead),
 		estimateSubmitLabel: str(d.estimateSubmitLabel, fallback.estimateSubmitLabel),
-		estimatePrivacy: str(d.estimatePrivacy, fallback.estimatePrivacy),
 		residentialEyebrow: str(d.residentialEyebrow, fallback.residentialEyebrow),
 		residentialTitleBefore: str(d.residentialTitleBefore, fallback.residentialTitleBefore),
 		residentialTitleEmphasis: str(d.residentialTitleEmphasis, fallback.residentialTitleEmphasis),

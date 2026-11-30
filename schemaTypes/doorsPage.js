@@ -91,13 +91,6 @@ export default defineType({
     defineField({name: 'estimateTitle', title: 'Title', type: 'string', fieldset: 'estimate', initialValue: 'Let’s talk doors.'}),
     defineField({name: 'estimateLead', title: 'Lead', type: 'string', fieldset: 'estimate', initialValue: 'A few details. A clear next step.'}),
     defineField({name: 'estimateSubmitLabel', title: 'Submit button', type: 'string', fieldset: 'estimate', initialValue: 'Request a free estimate'}),
-    defineField({
-      name: 'estimatePrivacy',
-      title: 'Privacy note',
-      type: 'string',
-      fieldset: 'estimate',
-      initialValue: 'By submitting, you agree to be contacted about your request.',
-    }),
 
     defineField({name: 'residentialEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'residential', initialValue: 'For your home'}),
     defineField({name: 'residentialTitleBefore', title: 'Title — first line', type: 'string', fieldset: 'residential', initialValue: 'Make yourself'}),

@@ -199,7 +199,11 @@ input[type="range"] {
 .form-privacy {
   font-size: 0.8125rem; color: var(--text-dim); line-height: 1.5;
 
-  a { color: var(--gold); }
+  a {
+    color: var(--gold);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
 }
 
 // Form success state

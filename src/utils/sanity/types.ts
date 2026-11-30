@@ -45,6 +45,7 @@ export type SiteSettingsContent = {
 	facebookUrl: string
 	houzzUrl: string
 	homestarsUrl: string
+	formPrivacyNotice: string
 }
 
 export type SiteMetadataPageKey =
@@ -467,7 +468,6 @@ export type DoorsPageContent = {
 	estimateTitle: string
 	estimateLead: string
 	estimateSubmitLabel: string
-	estimatePrivacy: string
 	residentialEyebrow: string
 	residentialTitleBefore: string
 	residentialTitleEmphasis: string

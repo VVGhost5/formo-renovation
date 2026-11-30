@@ -35,7 +35,7 @@ if (!pageJsonLd) {
   description="Read genuine client reviews from homeowners across Victoria and Vancouver Island, BC. Share your own experience with Formo Renovations."
   jsonLd={pageJsonLd}
 >
-  <TheNav client:load page="reviews" phone={site.phone} email={site.email} workingHours={site.workingHours} emailNote={site.emailNote} />
+  <TheNav client:load page="reviews" phone={site.phone} email={site.email} workingHours={site.workingHours} emailNote={site.emailNote} formPrivacyNotice={site.formPrivacyNotice} />
 
   <!-- ══ HERO ══ -->
   <section id="hero" class="hero reviews-page-hero">
@@ -92,7 +92,7 @@ if (!pageJsonLd) {
   </section>
 
   <!-- ══ REVIEWS LIST + FORM (Vue island) ══ -->
-  <ReviewsSection client:load initialReviews={reviews} />
+  <ReviewsSection client:load initialReviews={reviews} formPrivacyNotice={site.formPrivacyNotice} />
 
   <TheFooter site={site} />
 
