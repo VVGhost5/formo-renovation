@@ -1,0 +1,1 @@
+# Astro source. GitHub Pages must not run Jekyll: it reads --- script fences as YAML.
