@@ -10,6 +10,7 @@ import {
   validateOptionalMessage,
   validatePhoneField,
 } from '../../utils/formValidation'
+import { reportHttpError } from '../../utils/monitoring'
 
 const FORM_TYPE_LABELS: Record<string, string> = {
   'request-call': '01 · Request a Free Estimate',
@@ -179,11 +180,19 @@ async function getNotificationEmail(): Promise<string> {
   }
 }
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals }) => {
+  // Helper: report to Sentry and mark locals so the middleware safety net
+  // does not double-report the same error.
+  function report(ctx: Parameters<typeof reportHttpError>[0]) {
+    locals.sentryErrorReported = true
+    reportHttpError(ctx)
+  }
+
   let body: Record<string, string>
   try {
     body = await request.json()
   } catch {
+    report({ status: 400, stage: 'parse', reason: 'Invalid JSON in request body' })
     return new Response(JSON.stringify({ ok: false, error: 'Invalid JSON' }), {
       status: 400,
       headers: { 'Content-Type': 'application/json' },
@@ -201,6 +210,12 @@ export const POST: APIRoute = async ({ request }) => {
   )
 
   if (!formType || !FORM_TYPE_LABELS[formType]) {
+    report({
+      status: 400,
+      stage: 'validation',
+      formType: typeof formType === 'string' ? formType : 'unknown',
+      reason: 'Unknown form type',
+    })
     return new Response(JSON.stringify({ ok: false, error: 'Unknown form type' }), {
       status: 400,
       headers: { 'Content-Type': 'application/json' },
@@ -209,6 +224,13 @@ export const POST: APIRoute = async ({ request }) => {
 
   const validationError = validateSubmission(formType, rawFields)
   if (validationError) {
+    report({
+      status: 400,
+      stage: 'validation',
+      formType,
+      reason: validationError,
+      failedFields: Object.keys(rawFields).filter((k) => !rawFields[k]),
+    })
     return new Response(JSON.stringify({ ok: false, error: validationError }), {
       status: 400,
       headers: { 'Content-Type': 'application/json' },
@@ -220,6 +242,12 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (!apiKey || !senderEmail) {
     console.error('[contact] BREVO_API_KEY or BREVO_SENDER_EMAIL env vars missing')
+    report({
+      status: 500,
+      stage: 'config',
+      formType,
+      reason: 'BREVO_API_KEY or BREVO_SENDER_EMAIL env vars missing',
+    })
     return new Response(JSON.stringify({ ok: false, error: 'Mail service not configured' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
@@ -229,6 +257,12 @@ export const POST: APIRoute = async ({ request }) => {
   const notificationEmail = await getNotificationEmail()
   if (!notificationEmail) {
     console.error('[contact] notificationEmail not set in Sanity siteSettings')
+    report({
+      status: 500,
+      stage: 'recipient',
+      formType,
+      reason: 'notificationEmail not set in Sanity siteSettings',
+    })
     return new Response(JSON.stringify({ ok: false, error: 'Recipient not configured' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' },
@@ -262,8 +296,16 @@ export const POST: APIRoute = async ({ request }) => {
     if (!res.ok) {
       const errText = await res.text()
       console.error('[contact] Brevo API error:', res.status, errText)
+      report({
+        status: 500,
+        stage: 'brevo',
+        formType,
+        requestId,
+        upstreamStatus: res.status,
+        reason: 'Brevo API returned a non-OK response',
+      })
       return new Response(
-        JSON.stringify({ ok: false, error: 'Failed to send email', detail: errText }),
+        JSON.stringify({ ok: false, error: 'Failed to send email' }),
         { status: 500, headers: { 'Content-Type': 'application/json' } },
       )
     }
@@ -275,8 +317,15 @@ export const POST: APIRoute = async ({ request }) => {
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err)
     console.error('[contact] Fetch error:', detail)
+    report({
+      status: 500,
+      stage: 'network',
+      formType,
+      requestId,
+      reason: 'fetch to Brevo threw an exception',
+    })
     return new Response(
-      JSON.stringify({ ok: false, error: 'Failed to send email', detail }),
+      JSON.stringify({ ok: false, error: 'Failed to send email' }),
       { status: 500, headers: { 'Content-Type': 'application/json' } },
     )
   }

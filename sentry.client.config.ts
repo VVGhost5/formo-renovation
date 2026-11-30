@@ -8,6 +8,14 @@ Sentry.init({
   integrations: [
     Sentry.browserTracingIntegration(),
     Sentry.replayIntegration(),
+    // Capture browser-side 5xx failures on /api/* routes — covers edge-level
+    // errors and Worker crashes that happen before server Sentry initialises.
+    // Limited to 5xx only so 4xx are not double-counted with server events.
+    // Does NOT capture request/response bodies (default: false).
+    Sentry.httpClientIntegration({
+      failedRequestStatusCodes: [[500, 599]],
+      failedRequestTargets: [/\/api\//],
+    }),
   ],
 
   environment: isProd ? "production" : "development",

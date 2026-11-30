@@ -1,6 +1,13 @@
 /// <reference types="astro/client" />
 /// <reference types="@sanity/astro/module" />
 
+// Extend Astro's locals so middleware can mark an API error as already reported.
+declare namespace App {
+	interface Locals {
+		sentryErrorReported?: boolean
+	}
+}
+
 interface ImportMetaEnv {
 	readonly MAINTENANCE_MODE: string
 	readonly MAINTENANCE_SECRET: string
