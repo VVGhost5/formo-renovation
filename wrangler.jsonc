@@ -16,5 +16,11 @@
     // Otherwise POST is rejected with 405 before contact.ts runs.
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
-  }
+  },
+  "routes": [
+    {
+      "pattern": "formorenovations.com",
+      "custom_domain": true
+    }
+  ]
 }
