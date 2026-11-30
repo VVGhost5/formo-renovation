@@ -41,11 +41,25 @@ All commands are run from the root of the project, from a terminal:
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
 
-ENV File config
+## 🔐 Environment variables
 
-SANITY_PROJECT_ID=project_id
-SANITY_DATASET=production
-SANITY_API_TOKEN=your_read_token
+Contact forms send email through the [Brevo](https://www.brevo.com/) transactional API (`POST /api/contact`).
+
+| Variable             | Description                                                                                  |
+| :------------------- | :------------------------------------------------------------------------------------------- |
+| `BREVO_API_KEY`      | Brevo **API key** (starts with `xkeysib-...`). Not the SMTP key.                             |
+| `BREVO_SENDER_EMAIL` | Sender address verified in Brevo (Senders & IP).                                             |
+
+**Production (Cloudflare Workers):** these are Worker runtime bindings, not build-time values. Set them as secrets/variables on the Worker (the code reads them via `import { env } from 'cloudflare:workers'`):
+
+```sh
+npx wrangler secret put BREVO_API_KEY
+npx wrangler secret put BREVO_SENDER_EMAIL
+```
+
+or in the Cloudflare dashboard: Workers & Pages > formo-renovation > Settings > Variables and Secrets.
+
+**Local dev:** copy `.dev.vars.example` to `.dev.vars` (read by the Cloudflare adapter during `npm run dev` / `preview`) and fill in values. Plain `.env` (see `.env.example`) also works as a fallback in dev. Both files are git-ignored; never commit real values.
 
 ## 👀 Want to learn more?
 

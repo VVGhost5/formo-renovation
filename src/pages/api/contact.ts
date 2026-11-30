@@ -1,6 +1,7 @@
 export const prerender = false
 
 import type { APIRoute } from 'astro'
+import { env as workerEnv } from 'cloudflare:workers'
 import { createClient } from '@sanity/client'
 import {
   isRequired,
@@ -214,8 +215,8 @@ export const POST: APIRoute = async ({ request }) => {
     })
   }
 
-  const apiKey = import.meta.env.BREVO_API_KEY
-  const senderEmail = import.meta.env.BREVO_SENDER_EMAIL
+  const apiKey = workerEnv.BREVO_API_KEY || import.meta.env.BREVO_API_KEY
+  const senderEmail = workerEnv.BREVO_SENDER_EMAIL || import.meta.env.BREVO_SENDER_EMAIL
 
   if (!apiKey || !senderEmail) {
     console.error('[contact] BREVO_API_KEY or BREVO_SENDER_EMAIL env vars missing')
