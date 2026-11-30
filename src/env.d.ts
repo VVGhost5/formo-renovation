@@ -6,6 +6,7 @@ interface ImportMetaEnv {
 	readonly MAINTENANCE_SECRET: string
 	readonly BREVO_API_KEY?: string
 	readonly BREVO_SENDER_EMAIL?: string
+	readonly PUBLIC_SENTRY_DSN?: string
 }
 
 interface ImportMeta {
@@ -19,6 +20,8 @@ declare module 'cloudflare:workers' {
 		MAINTENANCE_SECRET?: string
 		BREVO_API_KEY?: string
 		BREVO_SENDER_EMAIL?: string
+		SENTRY_DSN?: string
+		SENTRY_ENVIRONMENT?: string
 		[key: string]: string | undefined
 	}
 	export { env }

@@ -1,8 +1,16 @@
 {
   "name": "formo-renovation",
-  "main": "@astrojs/cloudflare/entrypoints/server",
+  "main": "./sentry.server.config.ts",
   "compatibility_date": "2026-04-15",
   "compatibility_flags": ["nodejs_compat"],
+  "version_metadata": {
+    "binding": "CF_VERSION_METADATA"
+  },
+  "vars": {
+    "SENTRY_DSN": "https://a91a6bdb8023dd5447fbcd209e0aa70d@o4512520067350528.ingest.us.sentry.io/4512520090943488",
+    "SENTRY_ENVIRONMENT": "production",
+    "SENTRY_TRACES_SAMPLE_RATE": "0.1"
+  },
   "assets": {
     // Unknown URLs stay on the static 404 page, but /api/* must hit the Worker.
     // Otherwise POST is rejected with 405 before contact.ts runs.

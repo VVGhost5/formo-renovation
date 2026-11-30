@@ -23,3 +23,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Public client DSN, inlined into the browser bundle at build time.
+          PUBLIC_SENTRY_DSN: https://a91a6bdb8023dd5447fbcd209e0aa70d@o4512520067350528.ingest.us.sentry.io/4512520090943488
+          # Source map upload. Create the token in Sentry and store it as a repo secret.
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
