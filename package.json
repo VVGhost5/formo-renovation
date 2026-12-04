@@ -19,7 +19,8 @@
     "studio:deploy": "sanity deploy",
     "studio:dev:dev": "SANITY_STUDIO_DATASET=dev sanity dev",
     "studio:build:dev": "SANITY_STUDIO_DATASET=dev sanity build",
-    "studio:deploy:dev": "SANITY_STUDIO_DATASET=dev sanity deploy"
+    "studio:deploy:dev": "SANITY_STUDIO_DATASET=dev sanity deploy",
+    "dataset:sync-dev": "node scripts/sync-dev-dataset.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^13.7.0",

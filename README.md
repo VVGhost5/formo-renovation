@@ -82,13 +82,14 @@ What is different on dev (all controlled by `PUBLIC_SITE_ENV=dev`, which only th
 | `npm run deploy:dev`       | Build and deploy the dev Worker (needs `CLOUDFLARE_API_TOKEN`)          |
 | `npm run studio:dev:dev`   | Run the Studio locally against the `dev` dataset                        |
 | `npm run studio:deploy:dev`| Deploy the hosted dev Studio (`formo-dev.sanity.studio`)                |
+| `npm run dataset:sync-dev` | Copy Sanity content `production` → `dev` (export/import, prod is read-only). The archive is deleted afterwards. |
 
 **Release flow**
 
 1. Create a feature branch, open a PR into `develop`. Merging to `develop` deploys the dev site automatically (`.github/workflows/deploy-dev.yml`). To preview an unmerged branch, run that workflow manually and pick the branch.
 2. The team reviews `dev.formorenovations.com`; content/schema experiments are done in the dev Studio.
 3. After approval, open a PR `develop` -> `master` (or merge only the approved feature branches), then run the **Deploy** workflow (production, `master` only).
-4. If the change adds Sanity schema/content: release the code first (the site falls back to `DEFAULT_*` values), run `npm run studio:deploy` for the production Studio, then fill in the content in production. Refresh dev content from production when needed: `npx sanity dataset copy production dev --detach` (overwrites dev).
+4. If the change adds Sanity schema/content: release the code first (the site falls back to `DEFAULT_*` values), run `npm run studio:deploy` for the production Studio, then fill in the content in production. Refresh dev content from production with `npm run dataset:sync-dev` (reads `production`, writes `dev`, deletes the temporary export). The dev site shows the new content after the next deploy of `develop`.
 
 ## 👀 Want to learn more?
 
