@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { isDevSite } from '../utils/siteEnv';
 
 const AI_BOTS = [
 	'GPTBot',
@@ -25,7 +26,17 @@ Sitemap: ${sitemapURL.href}
 `;
 };
 
+// Dev deployment: tell every crawler (including AI bots) to stay away.
+const DEV_ROBOTS_TXT = `User-agent: *
+Disallow: /
+`;
+
 export const GET: APIRoute = ({ site }) => {
+	if (isDevSite) {
+		return new Response(DEV_ROBOTS_TXT, {
+			headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+		});
+	}
 	const sitemapURL = new URL('sitemap-index.xml', site);
 	return new Response(getRobotsTxt(sitemapURL), {
 		headers: { 'Content-Type': 'text/plain; charset=utf-8' },

@@ -19,7 +19,7 @@ const props = defineProps<{
 }>()
 
 const SANITY_PROJECT_ID = '9g3zb5ng'
-const SANITY_DATASET = 'production'
+const SANITY_DATASET = import.meta.env.PUBLIC_SANITY_DATASET || 'production'
 const SANITY_API_VERSION = '2024-01-01'
 
 const MUTATE_URL = `https://${SANITY_PROJECT_ID}.api.sanity.io/v${SANITY_API_VERSION}/data/mutate/${SANITY_DATASET}`

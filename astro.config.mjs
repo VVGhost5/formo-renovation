@@ -6,6 +6,10 @@ import sentry from "@sentry/astro/integration";
 import { defineConfig } from "astro/config";
 import sitemap from '@astrojs/sitemap';
 
+// Dev deployment only (set by .github/workflows/deploy-dev.yml). Unset = production.
+const isDevSite = process.env.PUBLIC_SITE_ENV === 'dev';
+const sanityDataset = process.env.PUBLIC_SANITY_DATASET || 'production';
+
 export default defineConfig({
   adapter: cloudflare({
     imageService: 'passthrough',
@@ -25,11 +29,12 @@ export default defineConfig({
     react(),
     sanity({
       projectId: "9g3zb5ng",
-      dataset: "production",
+      dataset: sanityDataset,
       useCdn: false,
     }),
-    sitemap({
+    // No sitemap on the dev site: it must not advertise its URLs to crawlers.
+    ...(isDevSite ? [] : [sitemap({
       filter: (page) => !page.includes('/studio'),
-    })  
+    })]),
   ],
 });

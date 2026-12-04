@@ -14,6 +14,11 @@ interface ImportMetaEnv {
 	readonly BREVO_API_KEY?: string
 	readonly BREVO_SENDER_EMAIL?: string
 	readonly PUBLIC_SENTRY_DSN?: string
+	readonly PUBLIC_SENTRY_ENVIRONMENT?: string
+	/** 'dev' on the dev deployment only; unset in production. */
+	readonly PUBLIC_SITE_ENV?: string
+	/** Sanity dataset; unset = 'production'. */
+	readonly PUBLIC_SANITY_DATASET?: string
 }
 
 interface ImportMeta {
@@ -29,6 +34,8 @@ declare module 'cloudflare:workers' {
 		BREVO_SENDER_EMAIL?: string
 		SENTRY_DSN?: string
 		SENTRY_ENVIRONMENT?: string
+		/** 'dev' on the dev Worker only; unset in production. */
+		SITE_ENV?: string
 		[key: string]: string | undefined
 	}
 	export { env }

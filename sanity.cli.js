@@ -1,10 +1,16 @@
 import {defineCliConfig} from 'sanity/cli'
 
+// Dev Studio: SANITY_STUDIO_DATASET=dev (see `npm run studio:deploy:dev`).
+// Unset = production, exactly as before.
+const dataset = process.env.SANITY_STUDIO_DATASET || 'production'
+
 export default defineCliConfig({
   api: {
     projectId: '9g3zb5ng',
-    dataset: 'production'
+    dataset
   },
+  // Hosted URL of the dev Studio: https://formo-dev.sanity.studio
+  ...(dataset !== 'production' ? {studioHost: 'formo-dev'} : {}),
   deployment: {
     /**
      * Enable auto-updates for studios.
