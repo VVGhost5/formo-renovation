@@ -1,0 +1,37 @@
+name: Deploy (dev)
+
+# Deploys the DEV site (Worker "formo-renovation-dev" on dev.formorenovations.com).
+# It uses the Cloudflare "dev" environment from wrangler.jsonc, so it can never
+# overwrite the production Worker. Production is deployed by deploy.yml only.
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+    # Run it manually on any branch (pick the branch in the "Use workflow from" dropdown)
+    # to preview an unmerged feature on the dev site.
+
+concurrency:
+  group: dev-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy-dev:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      # `npm run deploy:dev` = build (dev flags, hardening checks) + wrangler deploy of the dev env.
+      - run: npm run deploy:dev
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Same public client DSN as production; events are tagged environment=dev.
+          PUBLIC_SENTRY_DSN: https://a91a6bdb8023dd5447fbcd209e0aa70d@o4512520067350528.ingest.us.sentry.io/4512520090943488
+          # Optional: lets the dev reviews form write to the dev dataset (dev-dataset token only!).
+          PUBLIC_SANITY_WRITE_TOKEN: ${{ secrets.DEV_SANITY_WRITE_TOKEN }}

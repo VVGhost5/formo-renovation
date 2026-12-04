@@ -12,6 +12,7 @@ import '@fontsource/roboto/latin-700.css'
 import '@fontsource/roboto-mono/latin-300.css'
 import '@fontsource/roboto-mono/latin-400.css'
 import '@fontsource/roboto-mono/latin-500.css'
+import {isDevSite} from '../utils/siteEnv'
 
 interface Props {
   title?: string
@@ -37,21 +38,26 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
     <meta name="google-site-verification" content="M3iITSQj25uxNNbwiAyWq9oB7pUy9qkNuN4wRE6oDVM" />
-    <link rel="canonical" href={canonicalURL} />
+    {!isDevSite && <link rel="canonical" href={canonicalURL} />}
     <title>{title}</title>
-    <link rel="sitemap" href="/sitemap-index.xml" />
-    {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HPTRQ67KC8"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'AW-18500972696');
-      gtag('config', 'G-HPTRQ67KC8');
-    </script>
-    <!-- Ahrefs Web Analytics -->
-    <script is:inline src="https://analytics.ahrefs.com/analytics.js" data-key="/Hjf56uEykAHFPSDM1btbA" async></script>
+    {isDevSite && <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />}
+    {!isDevSite && <link rel="sitemap" href="/sitemap-index.xml" />}
+    {!isDevSite && jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
+    {!isDevSite && (
+      <>
+        <!-- Google tag (gtag.js) -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-HPTRQ67KC8"></script>
+        <script is:inline>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'AW-18500972696');
+          gtag('config', 'G-HPTRQ67KC8');
+        </script>
+        <!-- Ahrefs Web Analytics -->
+        <script is:inline src="https://analytics.ahrefs.com/analytics.js" data-key="/Hjf56uEykAHFPSDM1btbA" async></script>
+      </>
+    )}
   </head>
   <body>
     <slot />
