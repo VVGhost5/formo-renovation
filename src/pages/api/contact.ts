@@ -237,17 +237,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
     })
   }
 
-  // Dev deployment: never send real emails. Validation above still runs so the
-  // forms can be exercised end to end. SITE_ENV is only set on the dev Worker.
-  if (workerEnv.SITE_ENV === 'dev' || import.meta.env.PUBLIC_SITE_ENV === 'dev') {
-    const requestId = `DEV-${generateRequestId()}`
-    console.log('[contact] dev site: skipping Brevo', { formType, requestId })
-    return new Response(JSON.stringify({ ok: true, requestId, dev: true }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    })
-  }
-
   const apiKey = workerEnv.BREVO_API_KEY || import.meta.env.BREVO_API_KEY
   const senderEmail = workerEnv.BREVO_SENDER_EMAIL || import.meta.env.BREVO_SENDER_EMAIL
 

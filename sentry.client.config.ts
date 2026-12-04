@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/astro";
 
-const isProd = import.meta.env.PROD && import.meta.env.PUBLIC_SENTRY_ENVIRONMENT !== "dev";
+const isProd = import.meta.env.PROD;
 
 Sentry.init({
   dsn: import.meta.env.PUBLIC_SENTRY_DSN,
@@ -18,7 +18,7 @@ Sentry.init({
     }),
   ],
 
-  environment: import.meta.env.PUBLIC_SENTRY_ENVIRONMENT ?? (isProd ? "production" : "development"),
+  environment: isProd ? "production" : "development",
   // Capture every trace locally. Production stays at 10%.
   tracesSampleRate: isProd ? 0.1 : 1.0,
   // Replay every local session so a test error has a recording.

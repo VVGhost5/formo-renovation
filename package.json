@@ -11,15 +11,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "deploy": "astro build && wrangler deploy --config dist/server/wrangler.json",
-    "build:dev": "CLOUDFLARE_ENV=dev PUBLIC_SITE_ENV=dev PUBLIC_SANITY_DATASET=dev PUBLIC_SENTRY_ENVIRONMENT=dev astro build && PUBLIC_SITE_ENV=dev node scripts/harden-dev-build.mjs",
-    "deploy:dev": "npm run build:dev && CLOUDFLARE_ENV=dev wrangler deploy --config dist/server/wrangler.json",
     "astro": "astro",
     "studio:dev": "sanity dev",
     "studio:build": "sanity build",
-    "studio:deploy": "sanity deploy",
-    "studio:dev:dev": "SANITY_STUDIO_DATASET=dev sanity dev",
-    "studio:build:dev": "SANITY_STUDIO_DATASET=dev sanity build",
-    "studio:deploy:dev": "SANITY_STUDIO_DATASET=dev sanity deploy"
+    "studio:deploy": "sanity deploy"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^13.7.0",

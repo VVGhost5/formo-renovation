@@ -22,36 +22,5 @@
       "pattern": "formorenovations.com",
       "custom_domain": true
     }
-  ],
-
-  // Dev / staging deployment: a SEPARATE Worker (formo-renovation-dev) on its own
-  // hostname. Selected only by `CLOUDFLARE_ENV=dev astro build` (see deploy-dev.yml
-  // and `npm run deploy:dev`). Everything above is production and is not affected.
-  // Wrangler does not inherit vars/routes/bindings into an env, so they are declared here.
-  "env": {
-    "dev": {
-      "name": "formo-renovation-dev",
-      "vars": {
-        "SITE_ENV": "dev",
-        "SENTRY_DSN": "https://a91a6bdb8023dd5447fbcd209e0aa70d@o4512520067350528.ingest.us.sentry.io/4512520090943488",
-        "SENTRY_ENVIRONMENT": "dev",
-        "SENTRY_TRACES_SAMPLE_RATE": "1"
-      },
-      "version_metadata": {
-        "binding": "CF_VERSION_METADATA"
-      },
-      "assets": {
-        "not_found_handling": "404-page",
-        "run_worker_first": ["/api/*"]
-      },
-      // No Brevo secrets are set on this Worker; /api/contact is also short-circuited
-      // in code when SITE_ENV=dev.
-      "routes": [
-        {
-          "pattern": "dev.formorenovations.com",
-          "custom_domain": true
-        }
-      ]
-    }
-  }
+  ]
 }

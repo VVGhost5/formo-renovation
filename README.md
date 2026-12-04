@@ -61,35 +61,6 @@ or in the Cloudflare dashboard: Workers & Pages > formo-renovation > Settings > 
 
 **Local dev:** copy `.dev.vars.example` to `.dev.vars` (read by the Cloudflare adapter during `npm run dev` / `preview`) and fill in values. Plain `.env` (see `.env.example`) also works as a fallback in dev. Both files are git-ignored; never commit real values.
 
-## 🧪 Dev site (staging) and release flow
-
-The dev site is a **separate Cloudflare Worker** (`formo-renovation-dev`) on `https://dev.formorenovations.com`, with its own Sanity dataset (`dev`) and its own Studio (`https://formo-dev.sanity.studio`). Production (`formorenovations.com`, Worker `formo-renovation`, dataset `production`) is never touched by it.
-
-What is different on dev (all controlled by `PUBLIC_SITE_ENV=dev`, which only the dev build sets; unset = production):
-
-| Area            | Dev behaviour                                                                                               |
-| :-------------- | :---------------------------------------------------------------------------------------------------------- |
-| Crawlers        | `robots.txt` is `Disallow: /`, `X-Robots-Tag: noindex...` header on every response, `<meta name="robots">`, no sitemap, no canonical, no `llms.txt`. `scripts/harden-dev-build.mjs` fails the build if any of this is missing. |
-| Brevo / email   | `/api/contact` validates and returns `{ok: true, requestId: "DEV-..."}` without calling Brevo or Sanity. No `BREVO_*` secrets exist on the dev Worker. |
-| Analytics       | Google tag / Ads conversions and Ahrefs scripts are not rendered. Sentry events are tagged `environment=dev`. |
-| Content         | Site and reviews form use the Sanity dataset `dev` (`PUBLIC_SANITY_DATASET`).                                |
-
-**Commands**
-
-| Command                    | Action                                                                  |
-| :------------------------- | :---------------------------------------------------------------------- |
-| `npm run build:dev`        | Build the dev site (needs the `dev` dataset to exist)                   |
-| `npm run deploy:dev`       | Build and deploy the dev Worker (needs `CLOUDFLARE_API_TOKEN`)          |
-| `npm run studio:dev:dev`   | Run the Studio locally against the `dev` dataset                        |
-| `npm run studio:deploy:dev`| Deploy the hosted dev Studio (`formo-dev.sanity.studio`)                |
-
-**Release flow**
-
-1. Create a feature branch, open a PR into `develop`. Merging to `develop` deploys the dev site automatically (`.github/workflows/deploy-dev.yml`). To preview an unmerged branch, run that workflow manually and pick the branch.
-2. The team reviews `dev.formorenovations.com`; content/schema experiments are done in the dev Studio.
-3. After approval, open a PR `develop` -> `master` (or merge only the approved feature branches), then run the **Deploy** workflow (production, `master` only).
-4. If the change adds Sanity schema/content: release the code first (the site falls back to `DEFAULT_*` values), run `npm run studio:deploy` for the production Studio, then fill in the content in production. Refresh dev content from production when needed: `npx sanity dataset copy production dev --detach` (overwrites dev).
-
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
