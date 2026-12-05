@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import logoWhite from '../../assets/images/brand-icon.svg'
 import ContactDrawer from './ContactDrawer.vue'
+import type { QuickFormCopy } from '../../utils/sanity/types'
 
 type Page = 'home' | 'portfolio' | 'services' | 'contacts' | 'about-us' | 'reviews'
 const props = defineProps<{
@@ -11,6 +12,7 @@ const props = defineProps<{
   workingHours?: string
   emailNote?: string
   formPrivacyNotice?: string
+  quickForm?: QuickFormCopy
 }>()
 
 const menuOpen   = ref(false)
@@ -71,6 +73,7 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
     :working-hours="workingHours"
     :email-note="emailNote"
     :form-privacy-notice="formPrivacyNotice"
+    :quick-form="quickForm"
     @close="closeDrawer"
   />
 </template>

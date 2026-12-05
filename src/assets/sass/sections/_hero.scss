@@ -179,12 +179,19 @@
   flex-direction: column;
   gap: 4px;
 
-  &.fg--error input {
+  label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+
+  &.fg--error input,
+  &.fg--error textarea {
     border-color: #c0392b !important;
     box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.08) !important;
   }
 
-  input {
+  input, textarea {
     font-family: var(--font); font-size: 0.9375rem;
     background: var(--hero-bg);
     border: 1px solid rgba(28,20,13,0.16);
@@ -200,6 +207,14 @@
       border-color: var(--gold);
       box-shadow: 0 0 0 3px rgba(87,53,16,0.1);
     }
+  }
+
+  textarea {
+    height: 96px;
+    min-height: 96px;
+    max-height: 96px;
+    resize: none;
+    line-height: 1.45;
   }
 }
 

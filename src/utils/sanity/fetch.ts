@@ -80,6 +80,8 @@ const HERO_Q = defineQuery(`coalesce(*[_id == "hero"][0], *[_type == "hero"][0])
   "isShowed": coalesce(isShowed, true),
   locationLabel, titleLine1, description,
   primaryCtaLabel, secondaryCtaLabel, formTitle, formSubtext, formNote,
+  nameLabel, namePlaceholder, phoneLabel, phonePlaceholder,
+  emailLabel, emailPlaceholder, propertyAddressLabel, propertyAddressPlaceholder,
   backgroundImage{ asset, alt }
 }`)
 
@@ -88,7 +90,9 @@ const SITE_Q = defineQuery(`*[_id == "siteSettings"][0]{
   testimonialsBackground{ asset, alt },
   footerDescription, phone, workingHours, email, emailNote, notificationEmail,
   whatsapp, whatsappNote, serviceArea, serviceAreaNote,
-  instagramUrl, facebookUrl, houzzUrl, homestarsUrl, formPrivacyNotice
+  instagramUrl, facebookUrl, houzzUrl, homestarsUrl, formPrivacyNotice,
+  quickNameLabel, quickNamePlaceholder, quickContactLabel, quickContactPlaceholder,
+  quickMessageLabel, quickMessagePlaceholder
 }`)
 
 const NUMBERS_Q = defineQuery(`*[_id == "homeNumbers"][0]{
@@ -137,6 +141,9 @@ const PRICING_Q = defineQuery(`*[_id == "homePricing"][0]{
 const CONTACT_HOME_Q = defineQuery(`*[_id == "homeContact"][0]{
   "isShowed": coalesce(isShowed, true),
   eyebrow, headline, headlineEmphasis, lead, ctaLabel, formTitle, formSubtext,
+  firstNameLabel, firstNamePlaceholder, lastNameLabel, lastNamePlaceholder,
+  emailLabel, emailPlaceholder, phoneLabel, phonePlaceholder,
+  serviceLabel, servicePlaceholder, messageLabel, messagePlaceholder,
   photo{ asset, alt }, photoAlt
 }`)
 
@@ -292,7 +299,12 @@ const ABT_CERT_Q = defineQuery(`*[_id == "aboutCert"][0]{
 
 const CONTACTS_PAGE_Q = defineQuery(`*[_id == "contactsPage"][0]{
   eyebrow, titleBefore, titleEmphasis, description, heroImage{ asset, alt },
-  formEyebrow, formTitleBefore, formTitleEmphasis, formSubtext
+  formEyebrow, formTitleBefore, formTitleEmphasis, formSubtext,
+  firstNameLabel, firstNamePlaceholder, lastNameLabel, lastNamePlaceholder,
+  emailLabel, emailPlaceholder, phoneLabel, phonePlaceholder,
+  locationLabel, locationPlaceholder, servicesLabel, budgetLabel,
+  startDateLabel, startDatePlaceholder, messageLabel, messagePlaceholder,
+  sourceLabel, sourcePlaceholder
 }`)
 
 const DOORS_CARD_FIELDS = `title, description, imageKey`
@@ -304,6 +316,9 @@ const DOORS_PAGE_Q = defineQuery(`*[_id == "doorsPage"][0]{
   introEyebrow, introTitleBefore, introTitleEmphasis, introBody,
   introLinkLabel, introLinkHref, availabilityLabel,
   estimateEyebrow, estimateTitle, estimateLead, estimateSubmitLabel,
+  estimateNameLabel, estimateNamePlaceholder, estimateEmailLabel, estimateEmailPlaceholder,
+  estimatePhoneLabel, estimatePhonePlaceholder, estimateServiceLabel, estimateServicePlaceholder,
+  estimateMessageLabel, estimateMessagePlaceholder,
   residentialEyebrow, residentialTitleBefore, residentialTitleEmphasis, residentialLead,
   catalogResidentialLabel, catalogCommercialLabel, catalogRepairsLabel,
   residentialWideAlt, residentialWideCaption,
@@ -404,6 +419,14 @@ export function mapHero(doc: Record<string, unknown> | null): HeroContent {
 		formTitle: str(d.formTitle as string),
 		formSubtext: str(d.formSubtext as string),
 		formNote: str(d.formNote as string),
+		nameLabel: str(d.nameLabel, DEFAULT_HERO.nameLabel),
+		namePlaceholder: str(d.namePlaceholder, DEFAULT_HERO.namePlaceholder),
+		phoneLabel: str(d.phoneLabel, DEFAULT_HERO.phoneLabel),
+		phonePlaceholder: str(d.phonePlaceholder, DEFAULT_HERO.phonePlaceholder),
+		emailLabel: str(d.emailLabel, DEFAULT_HERO.emailLabel),
+		emailPlaceholder: str(d.emailPlaceholder, DEFAULT_HERO.emailPlaceholder),
+		propertyAddressLabel: str(d.propertyAddressLabel, DEFAULT_HERO.propertyAddressLabel),
+		propertyAddressPlaceholder: str(d.propertyAddressPlaceholder, DEFAULT_HERO.propertyAddressPlaceholder),
 		backgroundImageUrl: urlForImage(d.backgroundImage as never) ?? '',
 		backgroundImageAlt: alt || null,
 	}
@@ -411,7 +434,15 @@ export function mapHero(doc: Record<string, unknown> | null): HeroContent {
 
 export function mapSiteSettings(doc: Record<string, unknown> | null): SiteSettingsContent {
 	if (!doc) return DEFAULT_SITE_SETTINGS
-	const d = doc as SiteSettingsContent & {testimonialsBackground?: {alt?: string}}
+	const d = doc as SiteSettingsContent & {
+		testimonialsBackground?: {alt?: string}
+		quickNameLabel?: string
+		quickNamePlaceholder?: string
+		quickContactLabel?: string
+		quickContactPlaceholder?: string
+		quickMessageLabel?: string
+		quickMessagePlaceholder?: string
+	}
 	const testiAlt = str((d.testimonialsBackground as {alt?: string} | undefined)?.alt)
 	return {
 		testimonialsIsShowed: shown((d as {testimonialsIsShowed?: boolean}).testimonialsIsShowed, DEFAULT_SITE_SETTINGS.testimonialsIsShowed),
@@ -432,6 +463,14 @@ export function mapSiteSettings(doc: Record<string, unknown> | null): SiteSettin
 		houzzUrl: str(d.houzzUrl),
 		homestarsUrl: str(d.homestarsUrl),
 		formPrivacyNotice: str(d.formPrivacyNotice, DEFAULT_SITE_SETTINGS.formPrivacyNotice),
+		quickForm: {
+			nameLabel: str(d.quickNameLabel, DEFAULT_SITE_SETTINGS.quickForm.nameLabel),
+			namePlaceholder: str(d.quickNamePlaceholder, DEFAULT_SITE_SETTINGS.quickForm.namePlaceholder),
+			contactLabel: str(d.quickContactLabel, DEFAULT_SITE_SETTINGS.quickForm.contactLabel),
+			contactPlaceholder: str(d.quickContactPlaceholder, DEFAULT_SITE_SETTINGS.quickForm.contactPlaceholder),
+			messageLabel: str(d.quickMessageLabel, DEFAULT_SITE_SETTINGS.quickForm.messageLabel),
+			messagePlaceholder: str(d.quickMessagePlaceholder, DEFAULT_SITE_SETTINGS.quickForm.messagePlaceholder),
+		},
 	}
 }
 
@@ -597,6 +636,18 @@ export function mapHomeContact(doc: Record<string, unknown> | null): HomeContact
 		ctaLabel: str(d.ctaLabel),
 		formTitle: str(d.formTitle),
 		formSubtext: str(d.formSubtext),
+		firstNameLabel: str(d.firstNameLabel, DEFAULT_HOME_CONTACT.firstNameLabel),
+		firstNamePlaceholder: str(d.firstNamePlaceholder, DEFAULT_HOME_CONTACT.firstNamePlaceholder),
+		lastNameLabel: str(d.lastNameLabel, DEFAULT_HOME_CONTACT.lastNameLabel),
+		lastNamePlaceholder: str(d.lastNamePlaceholder, DEFAULT_HOME_CONTACT.lastNamePlaceholder),
+		emailLabel: str(d.emailLabel, DEFAULT_HOME_CONTACT.emailLabel),
+		emailPlaceholder: str(d.emailPlaceholder, DEFAULT_HOME_CONTACT.emailPlaceholder),
+		phoneLabel: str(d.phoneLabel, DEFAULT_HOME_CONTACT.phoneLabel),
+		phonePlaceholder: str(d.phonePlaceholder, DEFAULT_HOME_CONTACT.phonePlaceholder),
+		serviceLabel: str(d.serviceLabel, DEFAULT_HOME_CONTACT.serviceLabel),
+		servicePlaceholder: str(d.servicePlaceholder, DEFAULT_HOME_CONTACT.servicePlaceholder),
+		messageLabel: str(d.messageLabel, DEFAULT_HOME_CONTACT.messageLabel),
+		messagePlaceholder: str(d.messagePlaceholder, DEFAULT_HOME_CONTACT.messagePlaceholder),
 		photoUrl: urlForImage(d.photo as never, 1200) ?? '',
 		photoAlt: str(d.photoAlt),
 	}
@@ -1002,6 +1053,16 @@ export function mapDoorsPage(doc: Record<string, unknown> | null): DoorsPageCont
 		estimateTitle: str(d.estimateTitle, fallback.estimateTitle),
 		estimateLead: str(d.estimateLead, fallback.estimateLead),
 		estimateSubmitLabel: str(d.estimateSubmitLabel, fallback.estimateSubmitLabel),
+		estimateNameLabel: str(d.estimateNameLabel, fallback.estimateNameLabel),
+		estimateNamePlaceholder: str(d.estimateNamePlaceholder, fallback.estimateNamePlaceholder),
+		estimateEmailLabel: str(d.estimateEmailLabel, fallback.estimateEmailLabel),
+		estimateEmailPlaceholder: str(d.estimateEmailPlaceholder, fallback.estimateEmailPlaceholder),
+		estimatePhoneLabel: str(d.estimatePhoneLabel, fallback.estimatePhoneLabel),
+		estimatePhonePlaceholder: str(d.estimatePhonePlaceholder, fallback.estimatePhonePlaceholder),
+		estimateServiceLabel: str(d.estimateServiceLabel, fallback.estimateServiceLabel),
+		estimateServicePlaceholder: str(d.estimateServicePlaceholder, fallback.estimateServicePlaceholder),
+		estimateMessageLabel: str(d.estimateMessageLabel, fallback.estimateMessageLabel),
+		estimateMessagePlaceholder: str(d.estimateMessagePlaceholder, fallback.estimateMessagePlaceholder),
 		residentialEyebrow: str(d.residentialEyebrow, fallback.residentialEyebrow),
 		residentialTitleBefore: str(d.residentialTitleBefore, fallback.residentialTitleBefore),
 		residentialTitleEmphasis: str(d.residentialTitleEmphasis, fallback.residentialTitleEmphasis),
@@ -1054,6 +1115,24 @@ export function mapContactsPage(doc: Record<string, unknown> | null): ContactsPa
 		formTitleBefore: str(d.formTitleBefore),
 		formTitleEmphasis: str(d.formTitleEmphasis),
 		formSubtext: str(d.formSubtext),
+		firstNameLabel: str(d.firstNameLabel, DEFAULT_CONTACTS_PAGE.firstNameLabel),
+		firstNamePlaceholder: str(d.firstNamePlaceholder, DEFAULT_CONTACTS_PAGE.firstNamePlaceholder),
+		lastNameLabel: str(d.lastNameLabel, DEFAULT_CONTACTS_PAGE.lastNameLabel),
+		lastNamePlaceholder: str(d.lastNamePlaceholder, DEFAULT_CONTACTS_PAGE.lastNamePlaceholder),
+		emailLabel: str(d.emailLabel, DEFAULT_CONTACTS_PAGE.emailLabel),
+		emailPlaceholder: str(d.emailPlaceholder, DEFAULT_CONTACTS_PAGE.emailPlaceholder),
+		phoneLabel: str(d.phoneLabel, DEFAULT_CONTACTS_PAGE.phoneLabel),
+		phonePlaceholder: str(d.phonePlaceholder, DEFAULT_CONTACTS_PAGE.phonePlaceholder),
+		locationLabel: str(d.locationLabel, DEFAULT_CONTACTS_PAGE.locationLabel),
+		locationPlaceholder: str(d.locationPlaceholder, DEFAULT_CONTACTS_PAGE.locationPlaceholder),
+		servicesLabel: str(d.servicesLabel, DEFAULT_CONTACTS_PAGE.servicesLabel),
+		budgetLabel: str(d.budgetLabel, DEFAULT_CONTACTS_PAGE.budgetLabel),
+		startDateLabel: str(d.startDateLabel, DEFAULT_CONTACTS_PAGE.startDateLabel),
+		startDatePlaceholder: str(d.startDatePlaceholder, DEFAULT_CONTACTS_PAGE.startDatePlaceholder),
+		messageLabel: str(d.messageLabel, DEFAULT_CONTACTS_PAGE.messageLabel),
+		messagePlaceholder: str(d.messagePlaceholder, DEFAULT_CONTACTS_PAGE.messagePlaceholder),
+		sourceLabel: str(d.sourceLabel, DEFAULT_CONTACTS_PAGE.sourceLabel),
+		sourcePlaceholder: str(d.sourcePlaceholder, DEFAULT_CONTACTS_PAGE.sourcePlaceholder),
 	}
 }
 

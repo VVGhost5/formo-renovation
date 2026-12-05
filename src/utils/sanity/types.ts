@@ -15,6 +15,14 @@ export type HeroContent = {
 	formTitle: string
 	formSubtext: string
 	formNote: string
+	nameLabel: string
+	namePlaceholder: string
+	phoneLabel: string
+	phonePlaceholder: string
+	emailLabel: string
+	emailPlaceholder: string
+	propertyAddressLabel: string
+	propertyAddressPlaceholder: string
 	backgroundImageUrl: string
 	backgroundImageAlt: string | null
 }
@@ -25,6 +33,15 @@ export type TestimonialSlide = {
 	text: string
 	initial: string
 	rating: number
+}
+
+export type QuickFormCopy = {
+	nameLabel: string
+	namePlaceholder: string
+	contactLabel: string
+	contactPlaceholder: string
+	messageLabel: string
+	messagePlaceholder: string
 }
 
 export type SiteSettingsContent = {
@@ -46,6 +63,7 @@ export type SiteSettingsContent = {
 	houzzUrl: string
 	homestarsUrl: string
 	formPrivacyNotice: string
+	quickForm: QuickFormCopy
 }
 
 export type SiteMetadataPageKey =
@@ -167,6 +185,18 @@ export type HomeContactContent = {
 	ctaLabel: string
 	formTitle: string
 	formSubtext: string
+	firstNameLabel: string
+	firstNamePlaceholder: string
+	lastNameLabel: string
+	lastNamePlaceholder: string
+	emailLabel: string
+	emailPlaceholder: string
+	phoneLabel: string
+	phonePlaceholder: string
+	serviceLabel: string
+	servicePlaceholder: string
+	messageLabel: string
+	messagePlaceholder: string
 	photoUrl: string
 	photoAlt: string
 }
@@ -427,6 +457,24 @@ export type ContactsPageContent = {
 	formTitleBefore: string
 	formTitleEmphasis: string
 	formSubtext: string
+	firstNameLabel: string
+	firstNamePlaceholder: string
+	lastNameLabel: string
+	lastNamePlaceholder: string
+	emailLabel: string
+	emailPlaceholder: string
+	phoneLabel: string
+	phonePlaceholder: string
+	locationLabel: string
+	locationPlaceholder: string
+	servicesLabel: string
+	budgetLabel: string
+	startDateLabel: string
+	startDatePlaceholder: string
+	messageLabel: string
+	messagePlaceholder: string
+	sourceLabel: string
+	sourcePlaceholder: string
 }
 
 export type DoorsCard = {
@@ -468,6 +516,16 @@ export type DoorsPageContent = {
 	estimateTitle: string
 	estimateLead: string
 	estimateSubmitLabel: string
+	estimateNameLabel: string
+	estimateNamePlaceholder: string
+	estimateEmailLabel: string
+	estimateEmailPlaceholder: string
+	estimatePhoneLabel: string
+	estimatePhonePlaceholder: string
+	estimateServiceLabel: string
+	estimateServicePlaceholder: string
+	estimateMessageLabel: string
+	estimateMessagePlaceholder: string
 	residentialEyebrow: string
 	residentialTitleBefore: string
 	residentialTitleEmphasis: string

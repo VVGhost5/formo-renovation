@@ -3,6 +3,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { validateOptionalMessage, validateQuickContactFields } from '../../utils/formValidation'
 import { formatContactInput } from '../../utils/phoneMask'
 import FormPrivacyNote from './FormPrivacyNote.vue'
+import type { QuickFormCopy } from '../../utils/sanity/types'
 
 const props = defineProps<{
   open: boolean
@@ -12,6 +13,7 @@ const props = defineProps<{
   emailNote?: string
   whatsapp?: string
   formPrivacyNotice?: string
+  quickForm?: QuickFormCopy
 }>()
 
 const emit = defineEmits<{ close: [] }>()
@@ -164,35 +166,35 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 
             <form v-else class="cd-form" @submit.prevent="handleSubmit" novalidate>
               <div class="cd-fg" :class="{ 'fg--error': fieldErrors.name }">
-                <label for="cd-name">Your Name *</label>
+                <label for="cd-name">{{ quickForm?.nameLabel || 'Name' }} <span class="field-req" aria-hidden="true">*</span></label>
                 <input
                   id="cd-name"
                   v-model="name"
                   type="text"
-                  placeholder="John Smith"
+                  :placeholder="quickForm?.namePlaceholder || 'Your name'"
                   autocomplete="name"
                   @input="clearFieldError('name')"
                 />
                 <span v-if="fieldErrors.name" class="fg-error" role="alert">{{ fieldErrors.name }}</span>
               </div>
               <div class="cd-fg" :class="{ 'fg--error': fieldErrors.contact }">
-                <label for="cd-contact">Phone or Email *</label>
+                <label for="cd-contact">{{ quickForm?.contactLabel || 'Phone or Email' }} <span class="field-req" aria-hidden="true">*</span></label>
                 <input
                   id="cd-contact"
                   v-model="contact"
                   type="text"
-                  placeholder="+1 (250) 000-0000 or email"
+                  :placeholder="quickForm?.contactPlaceholder || '+1 (250) 000-0000 or email'"
                   autocomplete="tel"
                   @input="onContactInput"
                 />
                 <span v-if="fieldErrors.contact" class="fg-error" role="alert">{{ fieldErrors.contact }}</span>
               </div>
               <div class="cd-fg" :class="{ 'fg--error': fieldErrors.message }">
-                <label for="cd-message">Tell us about your project</label>
+                <label for="cd-message">{{ quickForm?.messageLabel || 'Tell us about your project' }}</label>
                 <textarea
                   id="cd-message"
                   v-model="message"
-                  placeholder="Describe your project briefly…"
+                  :placeholder="quickForm?.messagePlaceholder || 'Describe your project briefly…'"
                   rows="3"
                   @input="onMessageInput"
                 ></textarea>

@@ -17,6 +17,7 @@ import {
 import {doorsCommercialSrc, doorsHeroSrc, doorsPatioSrc} from '../../utils/doorsImages'
 import {buildDoorsPageJsonLd} from '../../utils/structuredData'
 import FormPrivacyNote from '../../components/FormPrivacyNote.astro'
+import FieldLabel from '../../components/FieldLabel.astro'
 
 let page = DEFAULT_DOORS_PAGE
 let site = DEFAULT_SITE_SETTINGS
@@ -62,7 +63,7 @@ const hoursNote = site.workingHours.trim() || 'Mon – Sat, 8:00 AM – 6:00 PM'
 ---
 
 <Layout title={page.seo.title} description={page.seo.description} jsonLd={pageJsonLd}>
-  <TheNav client:load page="services" phone={site.phone} email={site.email} workingHours={site.workingHours} emailNote={site.emailNote} formPrivacyNotice={site.formPrivacyNotice} />
+  <TheNav client:load page="services" phone={site.phone} email={site.email} workingHours={site.workingHours} emailNote={site.emailNote} formPrivacyNotice={site.formPrivacyNotice} quickForm={site.quickForm} />
 
   <main class="doors-page" id="main">
     <section class="doors-hero" aria-labelledby="doors-hero-title">
@@ -133,23 +134,23 @@ const hoursNote = site.workingHours.trim() || 'Mon – Sat, 8:00 AM – 6:00 PM'
 
         <form class="doors-form" id="doors-estimate-form" novalidate>
           <div class="doors-field" data-field="name">
-            <label for="doors-name">Your name <span aria-hidden="true">*</span></label>
-            <input id="doors-name" name="name" autocomplete="name" maxlength="100" placeholder="Full name" />
+            <FieldLabel htmlFor="doors-name" text={page.estimateNameLabel} required />
+            <input id="doors-name" name="name" autocomplete="name" maxlength="100" placeholder={page.estimateNamePlaceholder} />
           </div>
           <div class="doors-field-pair">
             <div class="doors-field" data-field="email">
-              <label for="doors-email">Email <span aria-hidden="true">*</span></label>
-              <input id="doors-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" />
+              <FieldLabel htmlFor="doors-email" text={page.estimateEmailLabel} required />
+              <input id="doors-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder={page.estimateEmailPlaceholder} />
             </div>
             <div class="doors-field" data-field="phone">
-              <label for="doors-phone">Phone</label>
-              <input id="doors-phone" name="phone" type="tel" data-phone-mask autocomplete="tel" maxlength="17" placeholder={site.phone || '+1 (250) 555-0123'} />
+              <FieldLabel htmlFor="doors-phone" text={page.estimatePhoneLabel} />
+              <input id="doors-phone" name="phone" type="tel" data-phone-mask autocomplete="tel" maxlength="17" placeholder={page.estimatePhonePlaceholder} />
             </div>
           </div>
           <div class="doors-field" data-field="service">
-            <label for="doors-service">Service <span aria-hidden="true">*</span></label>
+            <FieldLabel htmlFor="doors-service" text={page.estimateServiceLabel} required />
             <select id="doors-service" name="service">
-              <option value="">Select a service</option>
+              <option value="">{page.estimateServicePlaceholder}</option>
               {showPresetDoorOption && (
                 <option value={presetDoorService} selected>{presetDoorService}</option>
               )}
@@ -170,8 +171,10 @@ const hoursNote = site.workingHours.trim() || 'Mon – Sat, 8:00 AM – 6:00 PM'
             </select>
           </div>
           <div class="doors-field" data-field="message">
-            <label for="doors-message">Project details <span class="doors-optional">(optional)</span></label>
-            <textarea id="doors-message" name="message" rows="3" placeholder="What would you like us to help with?"></textarea>
+            <FieldLabel htmlFor="doors-message" text={page.estimateMessageLabel}>
+              <span class="doors-optional">(optional)</span>
+            </FieldLabel>
+            <textarea id="doors-message" name="message" rows="3" placeholder={page.estimateMessagePlaceholder}></textarea>
           </div>
           <button class="btn-dark doors-submit" id="doors-submit" type="submit">
             {page.estimateSubmitLabel} <span aria-hidden="true">↗</span>

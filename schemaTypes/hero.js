@@ -1,11 +1,15 @@
 import {defineField, defineType} from 'sanity'
 import {isShowedField} from './fields/isShowed'
+import {labelAndPlaceholder} from './fields/formCopy'
 
 export default defineType({
   name: 'hero',
   title: 'Homepage Hero',
   type: 'document',
   description: 'Single homepage hero — create one document and publish it.',
+  fieldsets: [
+    {name: 'form', title: 'Consultation form', options: {collapsible: true}},
+  ],
   fields: [
     isShowedField(),
     defineField({
@@ -40,17 +44,30 @@ export default defineType({
       name: 'formTitle',
       title: 'Form — title',
       type: 'string',
+      fieldset: 'form',
     }),
     defineField({
       name: 'formSubtext',
       title: 'Form — subtext',
       type: 'string',
+      fieldset: 'form',
     }),
     defineField({
       name: 'formNote',
       title: 'Form — footnote',
       type: 'string',
+      fieldset: 'form',
     }),
+    ...labelAndPlaceholder('name', 'Name', 'Name', 'Your name', 'form'),
+    ...labelAndPlaceholder('phone', 'Phone', 'Phone number', '+1 (250) 000-0000', 'form'),
+    ...labelAndPlaceholder('email', 'Email', 'Email', 'mymail@example.com', 'form'),
+    ...labelAndPlaceholder(
+      'propertyAddress',
+      'Property address',
+      'Property address',
+      'Write your address, or describe your location',
+      'form',
+    ),
     defineField({
       name: 'backgroundImage',
       title: 'Background image',

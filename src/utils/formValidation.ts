@@ -2,6 +2,7 @@ export const PHONE_REGEX = /^\+1 \(\d{3}\) \d{3}-\d{4}$/
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export const MESSAGE_LIMIT = 1200
+export const PROPERTY_ADDRESS_WORD_LIMIT = 100
 
 export const MESSAGES = {
   required: 'This field is required.',
@@ -12,6 +13,7 @@ export const MESSAGES = {
   project: 'Please tell us about your project.',
   service: 'Please select a service.',
   messageLimit: 'You have reached the 1,200 character limit.',
+  propertyAddressLimit: 'You have reached the 100 word limit.',
 } as const
 
 export function isRequired(value: string): boolean {
@@ -38,6 +40,18 @@ export function validateOptionalMessage(value: string): string | null {
   return null
 }
 
+export function countWords(value: string): number {
+  const text = value.trim()
+  if (!text) return 0
+  return text.split(/\s+/).length
+}
+
+export function validateOptionalPropertyAddress(value: string): string | null {
+  if (!value.trim()) return null
+  if (countWords(value) > PROPERTY_ADDRESS_WORD_LIMIT) return MESSAGES.propertyAddressLimit
+  return null
+}
+
 export function validatePhoneField(value: string): string | null {
   if (!isRequired(value)) return null
   if (!isValidPhone(value)) return MESSAGES.phone
@@ -56,6 +70,7 @@ export function validateEstimateFields(values: {
   name: string
   phone: string
   email: string
+  propertyAddress?: string
 }): FieldErrors {
   const errors: FieldErrors = {}
 
@@ -66,6 +81,9 @@ export function validateEstimateFields(values: {
 
   const emailError = validateEmailField(values.email)
   if (emailError) errors.email = emailError
+
+  const addressError = validateOptionalPropertyAddress(values.propertyAddress ?? '')
+  if (addressError) errors.propertyAddress = addressError
 
   return errors
 }
@@ -167,17 +185,26 @@ export function setFieldError(
   }
 }
 
-export function bindOptionalMessageField(
-  field: HTMLTextAreaElement | null,
+export function bindFieldValidation(
+  field: HTMLTextAreaElement | HTMLInputElement | null,
   container: HTMLElement | null,
+  validate: (value: string) => string | null,
   errorClass = 'fg--error',
 ): void {
   if (!field || !container) return
   field.addEventListener('input', () => {
     queueMicrotask(() => {
-      setFieldError(container, validateOptionalMessage(field.value), errorClass, false)
+      setFieldError(container, validate(field.value), errorClass, false)
     })
   })
+}
+
+export function bindOptionalMessageField(
+  field: HTMLTextAreaElement | null,
+  container: HTMLElement | null,
+  errorClass = 'fg--error',
+): void {
+  bindFieldValidation(field, container, validateOptionalMessage, errorClass)
 }
 
 export function applyFieldErrors(

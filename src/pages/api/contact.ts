@@ -8,6 +8,7 @@ import {
   isValidEmail,
   isValidPhoneOrEmail,
   validateOptionalMessage,
+  validateOptionalPropertyAddress,
   validatePhoneField,
 } from '../../utils/formValidation'
 import { reportHttpError } from '../../utils/monitoring'
@@ -46,14 +47,21 @@ function buildEmailHtml(fields: Record<string, string>, requestId: string, formT
     timeStyle: 'short',
   })
 
+  const emailLabels: Record<string, string> = {
+    propertyAddress: 'Property Address',
+  }
+
   const fieldRows = Object.entries(fields)
     .filter(([, v]) => v && v.trim())
     .map(
-      ([k, v]) => `
+      ([k, v]) => {
+        const fieldLabel = emailLabels[k] ?? k
+        return `
       <tr>
-        <td style="padding:10px 16px;font-size:13px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;border-bottom:1px solid #f0f0f0;width:160px;vertical-align:top;">${k}</td>
+        <td style="padding:10px 16px;font-size:13px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;border-bottom:1px solid #f0f0f0;width:160px;vertical-align:top;">${fieldLabel}</td>
         <td style="padding:10px 16px;font-size:14px;color:#1a1a1a;border-bottom:1px solid #f0f0f0;vertical-align:top;word-break:break-word;">${v.replace(/\n/g, '<br>')}</td>
-      </tr>`,
+      </tr>`
+      },
     )
     .join('')
 
@@ -128,6 +136,9 @@ function validateSubmission(formType: string, fields: Record<string, string>): s
 
   const messageError = validateOptionalMessage(message)
   if (messageError) return messageError
+
+  const addressError = validateOptionalPropertyAddress(fields.propertyAddress ?? '')
+  if (addressError) return addressError
 
   if (formType === 'request-call') {
     if (!isRequired(name)) return 'Name is required'

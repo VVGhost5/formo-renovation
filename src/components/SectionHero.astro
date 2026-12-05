@@ -2,6 +2,7 @@
 import type {HeroContent} from '../utils/sanity'
 import {bgStyle} from '../utils/sanity/backgrounds'
 import FormPrivacyNote from './FormPrivacyNote.astro'
+import FieldLabel from './FieldLabel.astro'
 import {DEFAULT_FORM_PRIVACY_NOTICE} from '../utils/formPrivacyNotice'
 
 interface Props {
@@ -57,13 +58,26 @@ const bgStyleAttr = bgStyle(hero.backgroundImageUrl)
       <form id="hero-form" class="hfo-fields" novalidate>
         <input type="hidden" name="formType" value="request-call" />
         <div class="hfo-fg" data-field="name">
-          <input id="hf-name" name="Name" type="text" placeholder="Your Name *" autocomplete="name" />
-        </div>
-        <div class="hfo-fg" data-field="phone">
-          <input id="hf-phone" name="Phone" type="tel" data-phone-mask placeholder="+1 (250) 000-0000" autocomplete="tel" />
+          <FieldLabel htmlFor="hf-name" text={hero.nameLabel} required />
+          <input id="hf-name" name="Name" type="text" placeholder={hero.namePlaceholder} autocomplete="name" />
         </div>
         <div class="hfo-fg" data-field="email">
-          <input id="hf-email" name="Email" type="email" placeholder="Email Address *" autocomplete="email" />
+          <FieldLabel htmlFor="hf-email" text={hero.emailLabel} required />
+          <input id="hf-email" name="Email" type="email" placeholder={hero.emailPlaceholder} autocomplete="email" />
+        </div>
+        <div class="hfo-fg" data-field="phone">
+          <FieldLabel htmlFor="hf-phone" text={hero.phoneLabel} />
+          <input id="hf-phone" name="Phone" type="tel" data-phone-mask placeholder={hero.phonePlaceholder} autocomplete="tel" />
+        </div>
+        <div class="hfo-fg" data-field="propertyAddress">
+          <FieldLabel htmlFor="hf-property-address" text={hero.propertyAddressLabel} />
+          <textarea
+            id="hf-property-address"
+            name="propertyAddress"
+            rows="3"
+            placeholder={hero.propertyAddressPlaceholder}
+            autocomplete="street-address"
+          ></textarea>
         </div>
         <button type="submit" class="hfo-submit" id="hf-submit">Send Message →</button>
         <FormPrivacyNote text={formPrivacyNotice} />
@@ -80,7 +94,9 @@ const bgStyleAttr = bgStyle(hero.backgroundImageUrl)
 <script>
   import {
     applyFieldErrors,
+    bindFieldValidation,
     validateEstimateFields,
+    validateOptionalPropertyAddress,
   } from '../utils/formValidation'
   import { initPhoneMasks } from '../utils/phoneMask'
 
@@ -89,19 +105,26 @@ const bgStyleAttr = bgStyle(hero.backgroundImageUrl)
   const hfSuccess = document.getElementById('hf-success') as HTMLElement | null
 
   if (heroForm) initPhoneMasks(heroForm)
+  bindFieldValidation(
+    document.getElementById('hf-property-address') as HTMLTextAreaElement | null,
+    heroForm?.querySelector('[data-field="propertyAddress"]') as HTMLElement | null,
+    validateOptionalPropertyAddress,
+  )
 
   heroForm?.addEventListener('submit', async (e) => {
     e.preventDefault()
     const name = (document.getElementById('hf-name') as HTMLInputElement)?.value ?? ''
     const phone = (document.getElementById('hf-phone') as HTMLInputElement)?.value ?? ''
     const email = (document.getElementById('hf-email') as HTMLInputElement)?.value ?? ''
+    const propertyAddress = (document.getElementById('hf-property-address') as HTMLTextAreaElement)?.value ?? ''
 
-    const errors = validateEstimateFields({ name, phone, email })
+    const errors = validateEstimateFields({ name, phone, email, propertyAddress })
     const valid = applyFieldErrors(
       {
         name: heroForm?.querySelector('[data-field="name"]') as HTMLElement,
         phone: heroForm?.querySelector('[data-field="phone"]') as HTMLElement,
         email: heroForm?.querySelector('[data-field="email"]') as HTMLElement,
+        propertyAddress: heroForm?.querySelector('[data-field="propertyAddress"]') as HTMLElement,
       },
       errors,
     )
@@ -116,8 +139,9 @@ const bgStyleAttr = bgStyle(hero.backgroundImageUrl)
         body: JSON.stringify({
           formType: 'request-call',
           Name: name.trim(),
-          Phone: phone.trim(),
           'Email Address': email.trim(),
+          Phone: phone.trim(),
+          propertyAddress: propertyAddress.trim(),
           Timestamp: new Date().toISOString(),
         }),
       })

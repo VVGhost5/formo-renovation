@@ -1,0 +1,14 @@
+---
+interface Props {
+	htmlFor: string
+	text: string
+	required?: boolean
+}
+
+const {htmlFor, text, required = false} = Astro.props
+---
+
+<label for={htmlFor}>
+  {text}{required && <span class="field-req" aria-hidden="true">*</span>}
+  <slot />
+</label>

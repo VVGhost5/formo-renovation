@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {labelAndPlaceholder} from './fields/formCopy'
 
 const card = (title, description, imageKey) => ({_type: 'doorsCard', title, description, imageKey})
 
@@ -91,6 +92,11 @@ export default defineType({
     defineField({name: 'estimateTitle', title: 'Title', type: 'string', fieldset: 'estimate', initialValue: 'Let’s talk doors.'}),
     defineField({name: 'estimateLead', title: 'Lead', type: 'string', fieldset: 'estimate', initialValue: 'A few details. A clear next step.'}),
     defineField({name: 'estimateSubmitLabel', title: 'Submit button', type: 'string', fieldset: 'estimate', initialValue: 'Request a free estimate'}),
+    ...labelAndPlaceholder('estimateName', 'Name', 'Name', 'Your name', 'estimate'),
+    ...labelAndPlaceholder('estimateEmail', 'Email', 'Email', 'mymail@example.com', 'estimate'),
+    ...labelAndPlaceholder('estimatePhone', 'Phone', 'Phone number', '+1 (250) 000-0000', 'estimate'),
+    ...labelAndPlaceholder('estimateService', 'Service', 'Service', 'Select a service', 'estimate'),
+    ...labelAndPlaceholder('estimateMessage', 'Project details', 'Project details', 'What would you like us to help with?', 'estimate'),
 
     defineField({name: 'residentialEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'residential', initialValue: 'For your home'}),
     defineField({name: 'residentialTitleBefore', title: 'Title — first line', type: 'string', fieldset: 'residential', initialValue: 'Make yourself'}),

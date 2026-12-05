@@ -1,11 +1,15 @@
 import {defineField, defineType} from 'sanity'
 import {isShowedField} from './fields/isShowed'
+import {labelAndPlaceholder} from './fields/formCopy'
 
 export default defineType({
   name: 'siteSettings',
   title: 'Site Settings',
   type: 'document',
-  fieldsets: [{name: 'general', title: 'General info'}],
+  fieldsets: [
+    {name: 'general', title: 'General info'},
+    {name: 'quickForm', title: 'Quick contact form', options: {collapsible: true}},
+  ],
   fields: [
     defineField({
       name: 'formPrivacyNotice',
@@ -18,6 +22,9 @@ export default defineType({
       initialValue:
         'We never share your details. By submitting, you agree to our Privacy Policy.',
     }),
+    ...labelAndPlaceholder('quickName', 'Name', 'Name', 'Your name', 'quickForm'),
+    ...labelAndPlaceholder('quickContact', 'Phone or email', 'Phone or Email', '+1 (250) 000-0000 or email', 'quickForm'),
+    ...labelAndPlaceholder('quickMessage', 'Message', 'Tell us about your project', 'Describe your project briefly…', 'quickForm'),
     defineField({
       name: 'footerDescription',
       title: 'Footer description',
