@@ -12,11 +12,14 @@ import {
 } from '../../utils/formValidation'
 import { reportHttpError } from '../../utils/monitoring'
 
+const VEHICLE_YEAR_REGEX = /^\d{4}$/
+
 const FORM_TYPE_LABELS: Record<string, string> = {
   'request-call': '01 · Request a Free Estimate',
   'request-consultation': '02 · Send Us a Message',
   'request-message-response': '03 · Quick Contact (Sidebar)',
   'request-doors-estimate': '04 · Door Estimate',
+  'request-vehicle-lockout': '05 · Vehicle Lockout — New Request',
 }
 
 function submissionTimestamp(date = new Date()): string {
@@ -160,6 +163,19 @@ function validateSubmission(formType: string, fields: Record<string, string>): s
     return null
   }
 
+  if (formType === 'request-vehicle-lockout') {
+    if (!isRequired(name)) return 'Name is required'
+    const phoneError = validatePhoneField(phone)
+    if (phoneError) return phoneError
+    if (!isRequired(fields['City'] ?? '')) return 'City is required'
+    if (!isRequired(fields['Nearest Intersection or Landmark'] ?? '')) return 'Nearest intersection or landmark is required'
+    if (!isRequired(fields['Vehicle Make & Model'] ?? '')) return 'Vehicle make and model is required'
+    const year = (fields['Vehicle Year'] ?? '').trim()
+    if (year && !VEHICLE_YEAR_REGEX.test(year)) return 'Vehicle year must be a 4-digit number'
+    if ((fields['Authorized to Access'] ?? '').toLowerCase() !== 'confirmed') return 'Authorization confirmation is required'
+    return null
+  }
+
   return 'Unknown form type'
 }
 
@@ -288,6 +304,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
   const html = buildEmailHtml(fields, requestId, formType)
 
+  const emailSubject = formType === 'request-vehicle-lockout'
+    ? `[${requestId}] Vehicle Lockout — New Request`
+    : `[${requestId}] New Inquiry — ${label}`
+
   try {
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
@@ -299,7 +319,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       body: JSON.stringify({
         sender: { name: 'Formo Renovations', email: senderEmail },
         to: [{ email: notificationEmail }],
-        subject: `[${requestId}] New Inquiry — ${label}`,
+        subject: emailSubject,
         htmlContent: html,
       }),
     })

@@ -59,6 +59,25 @@ if (page.seo.jsonLd) {
 const lines = (value: string) => value.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.length > 0)
 const phoneHref = `tel:${site.phone.replace(/\D/g, '')}`
 const hoursNote = site.workingHours.trim() || 'Mon – Sat, 8:00 AM – 6:00 PM'
+
+// The commercial lead sometimes contains "No lockout or emergency unlocking services." — that
+// restriction is for building doors. We split the sentence out and replace it with a note that
+// links to the dedicated vehicle lockout page.
+const LOCKOUT_SENTENCE = 'No lockout or emergency unlocking services.'
+const LOCKOUT_REPLACEMENT_BEFORE = 'Emergency vehicle unlocking is not part of our door service.'
+const LOCKOUT_REPLACEMENT_LINK_LABEL = 'See our Vehicle Lockout Assistance page'
+const commercialLeadParts: { text: string; hasLink: boolean }[] = (() => {
+	const lead = page.commercialLead ?? ''
+	const idx = lead.indexOf(LOCKOUT_SENTENCE)
+	if (idx === -1) return [{text: lead, hasLink: false}]
+	const before = lead.slice(0, idx).trimEnd()
+	const after = lead.slice(idx + LOCKOUT_SENTENCE.length).trimStart()
+	return [
+		...(before ? [{text: before, hasLink: false}] : []),
+		{text: LOCKOUT_REPLACEMENT_BEFORE + ' ', hasLink: true},
+		...(after ? [{text: after, hasLink: false}] : []),
+	]
+})()
 ---
 
 <Layout title={page.seo.title} description={page.seo.description} jsonLd={pageJsonLd}>
@@ -234,7 +253,15 @@ const hoursNote = site.workingHours.trim() || 'Mon – Sat, 8:00 AM – 6:00 PM'
               {page.commercialTitleBefore}<br />
               <span>{page.commercialTitleEmphasis}</span>
             </h2>
-            <p>{page.commercialLead}</p>
+            <p>
+              {commercialLeadParts.map((part) =>
+                part.hasLink ? (
+                  <>{part.text}<a href="/services/vehicle-lockout/" class="doors-text-link doors-inline-link">{LOCKOUT_REPLACEMENT_LINK_LABEL}</a>.</>
+                ) : (
+                  part.text
+                )
+              )}
+            </p>
             <a class="btn-outline-light" href="#estimate" data-door-service={page.commercialCtaService}>
               {page.commercialCtaLabel} <span aria-hidden="true">↗</span>
             </a>

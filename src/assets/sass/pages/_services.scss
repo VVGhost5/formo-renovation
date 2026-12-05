@@ -492,3 +492,17 @@
 @media (max-width: 1100px) {
   .faq-grid { grid-template-columns: 1fr; gap: 40px; }
 }
+
+// Vehicle lockout card: no photo, so give the image column a styled background
+// and position the badge in the centre of the column instead of the bottom-left.
+.svc-img-col--icon-only {
+  background: var(--numbers-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.svc-img-badge--standalone {
+  position: static;
+  font-size: 1.1rem;
+}

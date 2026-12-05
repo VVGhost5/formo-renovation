@@ -11,6 +11,7 @@ export type ServiceOrderRef = {
 export type ServiceDirectoryEntry =
 	| {kind: 'service'; service: ServiceDetail}
 	| {kind: 'doors'}
+	| {kind: 'vehicle-lockout'}
 
 /**
  * Order for /services/.
@@ -29,6 +30,7 @@ export function orderServicesDirectory(
 		const carpentryAt = regular.findIndex((service) => service.pageSlug === CARPENTRY_PAGE_SLUG)
 		const insertAt = carpentryAt >= 0 ? carpentryAt + 1 : entries.length
 		entries.splice(insertAt, 0, {kind: 'doors'})
+		entries.splice(insertAt + 1, 0, {kind: 'vehicle-lockout'})
 		return entries
 	}
 
@@ -55,5 +57,10 @@ export function orderServicesDirectory(
 		if (!used.has(service._id)) entries.push({kind: 'service', service})
 	}
 	if (!doorsPlaced) entries.push({kind: 'doors'})
+
+	// Vehicle lockout is a static page (no Sanity doc). Always insert it after Doors.
+	const doorsIdx = entries.findIndex((e) => e.kind === 'doors')
+	entries.splice(doorsIdx >= 0 ? doorsIdx + 1 : entries.length, 0, {kind: 'vehicle-lockout'})
+
 	return entries
 }

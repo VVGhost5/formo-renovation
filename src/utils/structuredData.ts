@@ -405,6 +405,73 @@ export function buildPrivacyPageJsonLd(): object {
 	}
 }
 
+/** WebPage + Service — used on /services/vehicle-lockout/ */
+export function buildVehicleLockoutPageJsonLd(opts?: {
+	telephone?: string
+}): object {
+	const pageUrl = `${SITE_URL}/services/vehicle-lockout/`
+	const pageId = `${pageUrl}#webpage`
+	const serviceId = `${pageUrl}#service`
+	const breadcrumbId = `${pageUrl}#breadcrumb`
+	const telephone = (opts?.telephone ?? '+16729958850').replace(/\s+/g, '')
+
+	return {
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'WebPage',
+				'@id': pageId,
+				url: pageUrl,
+				name: 'Vehicle Lockout Assistance in Victoria, BC | Formo',
+				description:
+					'Keys locked inside your vehicle in Victoria, BC? Contact FORMO to confirm availability and get a quote. We\'ll confirm the price and estimated arrival time before you agree to the visit.',
+				isPartOf: {'@id': WEBSITE_ID},
+				about: {'@id': serviceId},
+				breadcrumb: {'@id': breadcrumbId},
+				mainEntity: {'@id': serviceId},
+			},
+			{
+				'@type': 'BreadcrumbList',
+				'@id': breadcrumbId,
+				itemListElement: [
+					{'@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/`},
+					{'@type': 'ListItem', position: 2, name: 'Services', item: `${SITE_URL}/services/`},
+					{'@type': 'ListItem', position: 3, name: 'Vehicle Lockout Assistance', item: pageUrl},
+				],
+			},
+			{
+				'@type': 'Service',
+				'@id': serviceId,
+				name: 'Vehicle Lockout Assistance',
+				serviceType: 'Vehicle lockout assistance',
+				description:
+					'Mobile help when your keys are locked inside your vehicle in Victoria, BC. Contact FORMO to confirm availability and get a quote.',
+				provider: organizationRef(),
+				areaServed: {
+					'@type': 'City',
+					name: 'Victoria',
+					containedInPlace: {
+						'@type': 'AdministrativeArea',
+						name: 'British Columbia',
+					},
+				},
+				availableChannel: {
+					'@type': 'ServiceChannel',
+					name: 'Phone & Callback Request',
+					servicePhone: {
+						'@type': 'ContactPoint',
+						telephone,
+						contactType: 'customer service',
+						areaServed: 'CA',
+						availableLanguage: 'en',
+					},
+					serviceUrl: pageUrl,
+				},
+			},
+		],
+	}
+}
+
 export type DoorsCatalogLd = {
 	name: string
 	services: string[]

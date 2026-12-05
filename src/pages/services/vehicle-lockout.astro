@@ -1,0 +1,250 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import TheNav from '../../components/vue/TheNav.vue'
+import TheFooter from '../../components/TheFooter.astro'
+import SectionContact from '../../components/SectionContact.astro'
+import BreadcrumbNav from '../../components/BreadcrumbNav.astro'
+import FormPrivacyNote from '../../components/FormPrivacyNote.astro'
+import {
+	getSiteSettings,
+	getHomeContact,
+	DEFAULT_SITE_SETTINGS,
+	DEFAULT_HOME_CONTACT,
+} from '../../utils/sanity'
+import {buildVehicleLockoutPageJsonLd} from '../../utils/structuredData'
+import {serviceInterestForPage} from '../../utils/serviceInterest'
+
+let site = DEFAULT_SITE_SETTINGS
+let contact = DEFAULT_HOME_CONTACT
+
+try {
+	;[site, contact] = await Promise.all([getSiteSettings(), getHomeContact()])
+} catch (err) {
+	console.warn('[sanity] Vehicle lockout page fallback.', err)
+}
+
+const pageJsonLd = buildVehicleLockoutPageJsonLd({telephone: site.phone})
+const phoneHref = `tel:${site.phone.replace(/\D/g, '')}`
+---
+
+<Layout
+  title="Vehicle Lockout Assistance in Victoria, BC | Formo"
+  description="Keys locked inside your vehicle? Call FORMO or request a callback to check availability and get a quote. We'll confirm the price and estimated arrival time before you agree to the visit."
+  jsonLd={pageJsonLd}
+>
+  <TheNav client:load page="services" phone={site.phone} email={site.email} workingHours={site.workingHours} emailNote={site.emailNote} formPrivacyNotice={site.formPrivacyNotice} />
+
+  <main class="doors-page vl-page" id="main">
+
+    <section class="doors-hero vl-hero" aria-labelledby="vl-hero-title">
+      <BreadcrumbNav tone="ink" items={[{ label: 'Services', href: '/services/' }, { label: 'Vehicle Lockout Assistance' }]} />
+      <div class="container">
+      <div class="doors-hero-copy doors-wrap vl-hero-copy">
+        <p class="doors-eyebrow">Vehicle lockout · Victoria, BC</p>
+        <h1 id="vl-hero-title">
+          Vehicle Lockout<br />
+          <span>Assistance</span>
+        </h1>
+        <p class="doors-hero-subtitle">
+          Keys locked inside your vehicle? Call FORMO or request a callback to check availability and get a quote.
+          We'll confirm the price and estimated arrival time before you agree to the visit.
+          Please have a photo ID and proof that you're authorized to access the vehicle.
+        </p>
+        <div class="doors-hero-actions">
+          <a class="btn-dark" href={phoneHref}>
+            <i class="fa-solid fa-phone" aria-hidden="true"></i>
+            Call {site.phone || '(672) 995-8850'}
+          </a>
+          <a class="btn-outline" href="#vl-callback">Request a Callback <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <section class="doors-intro doors-section doors-wrap vl-callback-section" id="vl-callback" aria-labelledby="vl-callback-title">
+      <div class="container">
+      <div class="doors-intro-copy">
+        <p class="doors-eyebrow">Call or send a request</p>
+        <h2>
+          Keys locked<br />
+          <span class="doors-em">in your vehicle?</span>
+        </h2>
+        <p>
+          Call us at <a class="doors-text-link vl-inline-call" href={phoneHref}>{site.phone || '(672) 995-8850'}</a> Mon–Sat 8 AM–6 PM,
+          or fill in the form and we'll call you back to confirm availability and pricing.
+        </p>
+        <div class="doors-availability">
+          <span class="doors-availability-label">Working hours</span>
+          <span class="doors-hours-note">{site.workingHours || 'Mon – Sat, 8:00 AM – 6:00 PM'}</span>
+        </div>
+      </div>
+
+      <aside class="doors-estimate" id="vl-form-wrapper" aria-labelledby="vl-callback-title">
+        <p class="doors-eyebrow">Request a callback</p>
+        <h2 id="vl-callback-title">We'll call you back</h2>
+        <p>Tell us where you are and what you're driving. We'll confirm availability and pricing before any visit.</p>
+
+        <div class="doors-success" id="vl-success" hidden>
+          <strong>Request sent</strong>
+          <p>We'll call you back shortly to confirm availability and price.</p>
+        </div>
+
+        <form class="doors-form" id="vl-form" novalidate>
+
+          <div class="doors-field" data-field="name">
+            <label for="vl-name">Your name <span aria-hidden="true">*</span></label>
+            <input id="vl-name" name="name" autocomplete="name" maxlength="100" placeholder="Full name" />
+          </div>
+
+          <div class="doors-field" data-field="phone">
+            <label for="vl-phone">Phone <span aria-hidden="true">*</span></label>
+            <input id="vl-phone" name="phone" type="tel" data-phone-mask autocomplete="tel" maxlength="17" placeholder={site.phone || '+1 (250) 555-0123'} />
+          </div>
+
+          <div class="doors-field-pair">
+            <div class="doors-field" data-field="city">
+              <label for="vl-city">City <span aria-hidden="true">*</span></label>
+              <input id="vl-city" name="city" autocomplete="address-level2" maxlength="80" placeholder="e.g. Victoria" />
+            </div>
+            <div class="doors-field" data-field="intersection">
+              <label for="vl-intersection">Nearest intersection or landmark <span aria-hidden="true">*</span></label>
+              <input id="vl-intersection" name="intersection" maxlength="150" placeholder="e.g. Douglas & Yates" />
+            </div>
+          </div>
+
+          <div class="doors-field-pair">
+            <div class="doors-field" data-field="vehicleMakeModel">
+              <label for="vl-make-model">Vehicle make &amp; model <span aria-hidden="true">*</span></label>
+              <input id="vl-make-model" name="vehicleMakeModel" maxlength="100" placeholder="e.g. Toyota Camry" />
+            </div>
+            <div class="doors-field" data-field="vehicleYear">
+              <label for="vl-year">Year <span class="doors-optional">(optional)</span></label>
+              <input id="vl-year" name="vehicleYear" type="text" inputmode="numeric" maxlength="4" placeholder="e.g. 2019" />
+            </div>
+          </div>
+
+          <div class="doors-field" data-field="message">
+            <label for="vl-message">Additional details <span class="doors-optional">(optional)</span></label>
+            <textarea id="vl-message" name="message" rows="3" placeholder="Anything else we should know?"></textarea>
+          </div>
+
+          <div class="doors-field doors-field--checkbox" data-field="authorized">
+            <label class="vl-checkbox-label">
+              <input id="vl-authorized" name="authorized" type="checkbox" />
+              <span class="vl-checkbox-box" aria-hidden="true"></span>
+              <span>I confirm that I'm authorized to access this vehicle <span aria-hidden="true">*</span></span>
+            </label>
+          </div>
+
+          <button class="btn-dark doors-submit" id="vl-submit" type="submit">
+            Request a Callback <span aria-hidden="true">↗</span>
+          </button>
+          <FormPrivacyNote class="doors-privacy" text={site.formPrivacyNotice} />
+          <p class="doors-status" id="vl-status" aria-live="polite" role="status"></p>
+        </form>
+      </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <SectionContact
+    content={contact}
+    site={site}
+    serviceInterest={serviceInterestForPage({ pageSlug: 'vehicle-lockout', quickName: 'Vehicle Lockout Assistance' })}
+    leadPage="services-vehicle-lockout"
+  />
+  <TheFooter site={site} />
+</Layout>
+
+<script>
+  import { trackLeadOnce } from '../../utils/analytics'
+  import { applyFieldErrors, bindOptionalMessageField, validateVehicleLockoutFields } from '../../utils/formValidation'
+  import { initPhoneMasks } from '../../utils/phoneMask'
+
+  const form = document.getElementById('vl-form') as HTMLFormElement | null
+  const submit = document.getElementById('vl-submit') as HTMLButtonElement | null
+  const success = document.getElementById('vl-success') as HTMLElement | null
+  const status = document.getElementById('vl-status') as HTMLElement | null
+  const submitHtml = submit?.innerHTML ?? 'Request a Callback'
+
+  if (form) initPhoneMasks(form)
+  bindOptionalMessageField(
+    document.getElementById('vl-message') as HTMLTextAreaElement | null,
+    form?.querySelector('[data-field="message"]') as HTMLElement | null,
+  )
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    if (!form || !submit) return
+
+    const name = (document.getElementById('vl-name') as HTMLInputElement)?.value ?? ''
+    const phone = (document.getElementById('vl-phone') as HTMLInputElement)?.value ?? ''
+    const city = (document.getElementById('vl-city') as HTMLInputElement)?.value ?? ''
+    const intersection = (document.getElementById('vl-intersection') as HTMLInputElement)?.value ?? ''
+    const vehicleMakeModel = (document.getElementById('vl-make-model') as HTMLInputElement)?.value ?? ''
+    const vehicleYear = (document.getElementById('vl-year') as HTMLInputElement)?.value ?? ''
+    const message = (document.getElementById('vl-message') as HTMLTextAreaElement)?.value ?? ''
+    const authorized = (document.getElementById('vl-authorized') as HTMLInputElement)?.checked ?? false
+
+    const errors = validateVehicleLockoutFields({name, phone, city, intersection, vehicleMakeModel, vehicleYear, message, authorized})
+    const valid = applyFieldErrors(
+      {
+        name: form.querySelector('[data-field="name"]') as HTMLElement,
+        phone: form.querySelector('[data-field="phone"]') as HTMLElement,
+        city: form.querySelector('[data-field="city"]') as HTMLElement,
+        intersection: form.querySelector('[data-field="intersection"]') as HTMLElement,
+        vehicleMakeModel: form.querySelector('[data-field="vehicleMakeModel"]') as HTMLElement,
+        vehicleYear: form.querySelector('[data-field="vehicleYear"]') as HTMLElement,
+        message: form.querySelector('[data-field="message"]') as HTMLElement,
+        authorized: form.querySelector('[data-field="authorized"]') as HTMLElement,
+      },
+      errors,
+    )
+    if (!valid) {
+      if (status) status.textContent = 'Please check the highlighted fields.'
+      return
+    }
+
+    if (status) status.textContent = ''
+    submit.disabled = true
+    submit.textContent = 'Sending…'
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          formType: 'request-vehicle-lockout',
+          Name: name.trim(),
+          Phone: phone.trim(),
+          City: city.trim(),
+          'Nearest Intersection or Landmark': intersection.trim(),
+          'Vehicle Make & Model': vehicleMakeModel.trim(),
+          ...(vehicleYear.trim() ? {'Vehicle Year': vehicleYear.trim()} : {}),
+          ...(message.trim() ? {Message: message.trim()} : {}),
+          'Authorized to Access': 'confirmed',
+          Timestamp: new Date().toISOString(),
+        }),
+      })
+      const data = await res.json()
+      if (data.ok) {
+        form.hidden = true
+        if (success) success.hidden = false
+        trackLeadOnce({
+          requestId: typeof data.requestId === 'string' ? data.requestId : '',
+          serviceCategory: 'vehicle-lockout',
+          formId: 'vehicle-lockout-form',
+        })
+      } else {
+        submit.disabled = false
+        submit.innerHTML = submitHtml
+        if (status) status.textContent = 'Something went wrong. Please try again.'
+      }
+    } catch {
+      submit.disabled = false
+      submit.innerHTML = submitHtml
+      if (status) status.textContent = 'Something went wrong. Please try again.'
+    }
+  })
+</script>

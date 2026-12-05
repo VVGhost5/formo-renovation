@@ -7,6 +7,7 @@ export const CONTACT_SERVICE_OPTIONS = [
   'Painting',
   'Project Management',
   'Doors',
+  'Vehicle Lockout Assistance',
   'Free Estimate Only',
 ] as const
 
@@ -19,6 +20,7 @@ const SLUG_RULES: { test: RegExp; option: string }[] = [
   { test: /paint/, option: 'Painting' },
   { test: /project/, option: 'Project Management' },
   { test: /door/, option: 'Doors' },
+  { test: /lockout|vehicle/, option: 'Vehicle Lockout Assistance' },
 ]
 
 function matchInterest(value: string): string {

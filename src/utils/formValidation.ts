@@ -12,6 +12,11 @@ export const MESSAGES = {
   project: 'Please tell us about your project.',
   service: 'Please select a service.',
   messageLimit: 'You have reached the 1,200 character limit.',
+  city: 'Please enter your city.',
+  intersection: 'Please enter a nearby intersection or landmark.',
+  vehicleMakeModel: 'Please enter the vehicle make and model.',
+  vehicleYear: 'Enter a valid 4-digit year (e.g. 2019).',
+  authorization: 'You must confirm that you are authorized to access this vehicle.',
 } as const
 
 export function isRequired(value: string): boolean {
@@ -198,4 +203,36 @@ export function clearFormErrors(form: HTMLElement, errorClass = 'fg--error'): vo
   form.querySelectorAll(`.${errorClass}`).forEach((el) => {
     setFieldError(el as HTMLElement, null, errorClass)
   })
+}
+
+export function validateVehicleLockoutFields(values: {
+  name: string
+  phone: string
+  city: string
+  intersection: string
+  vehicleMakeModel: string
+  vehicleYear?: string
+  authorized: boolean
+  message?: string
+}): FieldErrors {
+  const errors: FieldErrors = {}
+
+  if (!isRequired(values.name)) errors.name = MESSAGES.name
+
+  const phoneError = validatePhoneField(values.phone)
+  if (phoneError) errors.phone = phoneError
+
+  if (!isRequired(values.city)) errors.city = MESSAGES.city
+  if (!isRequired(values.intersection)) errors.intersection = MESSAGES.intersection
+  if (!isRequired(values.vehicleMakeModel)) errors.vehicleMakeModel = MESSAGES.vehicleMakeModel
+
+  const year = values.vehicleYear?.trim() ?? ''
+  if (year && !/^\d{4}$/.test(year)) errors.vehicleYear = MESSAGES.vehicleYear
+
+  if (!values.authorized) errors.authorized = MESSAGES.authorization
+
+  const messageError = validateOptionalMessage(values.message ?? '')
+  if (messageError) errors.message = messageError
+
+  return errors
 }

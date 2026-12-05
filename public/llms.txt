@@ -10,6 +10,7 @@ This web application serves as the official platform for Formo Renovations. It i
 - [Renovation Services](https://formorenovations.com/services): Complete directory of the company's building, finishing, and remodeling services.
 - [Portfolio](https://formorenovations.com/portfolio): Gallery and case studies of successfully completed projects, detailing materials and work phases.
 - [Contact & Inquiries](https://formorenovations.com/contacts): Feedback form integrated with CRM, location map, and contact details.
+- [Vehicle Lockout Assistance](https://formorenovations.com/services/vehicle-lockout/): Mobile help when keys are locked inside a vehicle in Victoria, BC. Callback request form.
 
 ## Optional
 
