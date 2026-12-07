@@ -4,6 +4,7 @@ import { validateOptionalMessage, validateQuickContactFields } from '../../utils
 import { formatContactInput } from '../../utils/phoneMask'
 import FormPrivacyNote from './FormPrivacyNote.vue'
 import type { QuickFormCopy } from '../../utils/sanity/types'
+import { FORM_RESPONSE_NOTE, FORM_RESPONSE_PROMISE } from '../../utils/responseTimes'
 
 const props = defineProps<{
   open: boolean
@@ -138,7 +139,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
               <div class="cd-ch-body">
                 <div class="cd-ch-label">Email</div>
                 <div class="cd-ch-value">{{ email ?? 'hello@formorenovations.ca' }}</div>
-                <div class="cd-ch-note">{{ emailNote ?? 'Response within 1 business day' }}</div>
+                <div class="cd-ch-note">{{ emailNote || FORM_RESPONSE_NOTE }}</div>
               </div>
               <span class="cd-ch-arrow">→</span>
             </a>
@@ -161,7 +162,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
             <div v-if="submitted" class="cd-success">
               <div class="cd-success-icon"><i class="fa-solid fa-check"></i></div>
               <div class="cd-success-title">Message sent!</div>
-              <p class="cd-success-sub">We'll be in touch within one business day.</p>
+              <p class="cd-success-sub">{{ FORM_RESPONSE_PROMISE }}</p>
             </div>
 
             <form v-else class="cd-form" @submit.prevent="handleSubmit" novalidate>

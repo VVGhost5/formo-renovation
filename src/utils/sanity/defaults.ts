@@ -1,4 +1,5 @@
 import {DEFAULT_FORM_PRIVACY_NOTICE} from '../formPrivacyNotice'
+import {FORM_RESPONSE_NOTE, WORK_ESTIMATE_WITHIN} from '../responseTimes'
 import type {
 	DoorsPageContent,
 	AboutPageContent,
@@ -53,7 +54,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsContent = {
 	phone: '',
 	workingHours: 'Mon – Sat, 8:00 AM – 6:00 PM',
 	email: '',
-	emailNote: '',
+	emailNote: FORM_RESPONSE_NOTE,
 	notificationEmail: '',
 	whatsapp: '',
 	whatsappNote: '',
@@ -461,7 +462,7 @@ export const DEFAULT_DOORS_PAGE: DoorsPageContent = {
 	processLead: 'Renovation experience.\nAttention to every door.',
 	processSteps: [
 		{title: 'Consultation & assessment', description: 'Talk through your project, then assess the opening, measurements and scope on site.'},
-		{title: 'A clear, written estimate', description: 'Review materials, labour and timing before agreeing on the work and signing a contract.'},
+		{title: 'A clear, written estimate', description: `Review materials, labour and timing before agreeing on the work and signing a contract. The written estimate is ready within ${WORK_ESTIMATE_WITHIN}.`},
 		{title: 'Installation & quality checks', description: 'Coordinate the work, check the details and finish with a walkthrough of the completed project.'},
 	],
 	proofStats: [

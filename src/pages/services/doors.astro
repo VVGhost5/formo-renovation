@@ -18,6 +18,7 @@ import {doorsCommercialSrc, doorsHeroSrc, doorsPatioSrc} from '../../utils/doors
 import {buildDoorsPageJsonLd} from '../../utils/structuredData'
 import FormPrivacyNote from '../../components/FormPrivacyNote.astro'
 import FieldLabel from '../../components/FieldLabel.astro'
+import {FORM_RESPONSE_PROMISE} from '../../utils/responseTimes'
 
 let page = DEFAULT_DOORS_PAGE
 let site = DEFAULT_SITE_SETTINGS
@@ -129,7 +130,7 @@ const hoursNote = site.workingHours.trim() || 'Mon – Sat, 8:00 AM – 6:00 PM'
 
         <div class="doors-success" id="doors-success" hidden>
           <strong>Message sent</strong>
-          <p>We'll be in touch within one business day.</p>
+          <p>{FORM_RESPONSE_PROMISE}</p>
         </div>
 
         <form class="doors-form" id="doors-estimate-form" novalidate>

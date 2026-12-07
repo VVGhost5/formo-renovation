@@ -4,6 +4,7 @@ import {bgStyle} from '../utils/sanity/backgrounds'
 import FormPrivacyNote from './FormPrivacyNote.astro'
 import FieldLabel from './FieldLabel.astro'
 import {DEFAULT_FORM_PRIVACY_NOTICE} from '../utils/formPrivacyNotice'
+import {FORM_RESPONSE_PROMISE} from '../utils/responseTimes'
 
 interface Props {
 	hero: HeroContent
@@ -83,7 +84,7 @@ const bgStyleAttr = bgStyle(hero.backgroundImageUrl)
         <FormPrivacyNote text={formPrivacyNotice} />
       </form>
       <div class="hfo-success" id="hf-success" style="display:none;text-align:center;padding:12px 0;color:#c8a96e;font-weight:600;">
-        ✓ Sent! We'll be in touch soon.
+        ✓ Sent! {FORM_RESPONSE_PROMISE}
       </div>
       {hero.formNote && <div class="hfo-note">{hero.formNote}</div>}
     </div>

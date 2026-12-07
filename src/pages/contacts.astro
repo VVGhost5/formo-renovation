@@ -15,6 +15,7 @@ import {bgStyle} from '../utils/sanity/backgrounds'
 import {buildContactPageJsonLd} from '../utils/structuredData'
 import FormPrivacyNote from '../components/FormPrivacyNote.astro'
 import FieldLabel from '../components/FieldLabel.astro'
+import {FORM_RESPONSE_PROMISE, WORK_ESTIMATE_CARD} from '../utils/responseTimes'
 
 let page = DEFAULT_CONTACTS_PAGE
 let site = DEFAULT_SITE_SETTINGS
@@ -104,7 +105,7 @@ const waHref = `https://wa.me/${site.whatsapp.replace(/\D/g, '')}`
           <div class="hc-icon-wrap"><i class="fa-solid fa-clipboard-list"></i></div>
           <div class="hc-body">
             <div class="hc-name">Fill in the Form</div>
-            <div class="hc-value">Get a detailed quote within 48 hours</div>
+            <div class="hc-value">{WORK_ESTIMATE_CARD}</div>
           </div>
           <span class="hc-arrow">→</span>
         </a>
@@ -130,7 +131,7 @@ const waHref = `https://wa.me/${site.whatsapp.replace(/\D/g, '')}`
         <div class="form-success" id="form-success">
           <div class="success-icon"><i class="fa-solid fa-check"></i></div>
           <div class="success-title">Message Sent!</div>
-          <p class="success-body">Thank you for reaching out. We'll review your project details and be in touch within one business day.</p>
+          <p class="success-body">Thank you for reaching out. {FORM_RESPONSE_PROMISE}</p>
         </div>
 
         <div class="cform" id="main-form">

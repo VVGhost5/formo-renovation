@@ -169,7 +169,7 @@ export default defineType({
       fieldset: 'process',
       initialValue: [
         step('Consultation & assessment', 'Talk through your project, then assess the opening, measurements and scope on site.'),
-        step('A clear, written estimate', 'Review materials, labour and timing before agreeing on the work and signing a contract.'),
+        step('A clear, written estimate', 'Review materials, labour and timing before agreeing on the work and signing a contract. The written estimate is ready within 72 hours.'),
         step('Installation & quality checks', 'Coordinate the work, check the details and finish with a walkthrough of the completed project.'),
       ],
     }),
