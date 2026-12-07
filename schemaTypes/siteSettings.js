@@ -45,8 +45,8 @@ export default defineType({
       name: 'emailNote',
       title: 'Email note',
       type: 'string',
-      description: 'Shown under the email address in the contact drawer. e.g. Response within 1 business day',
-      initialValue: 'Response within 1 business day',
+      description: 'Shown under the email address. e.g. Response within 24 hours',
+      initialValue: 'Response within 24 hours',
     }),
     defineField({
       name: 'notificationEmail',
