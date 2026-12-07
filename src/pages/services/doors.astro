@@ -34,22 +34,6 @@ try {
 }
 
 
-let pageJsonLd: object = buildDoorsPageJsonLd({
-	name: page.seo.title,
-	description: page.seo.description,
-	catalogs: [
-		{name: page.catalogResidentialLabel, services: page.residentialCards.map((card) => card.title)},
-		{name: page.catalogCommercialLabel, services: page.commercialCards.map((card) => card.title)},
-		{
-			name: page.catalogRepairsLabel,
-			services: [...page.repairCards.map((card) => card.title), page.emergencyService],
-		},
-	],
-})
-if (page.seo.jsonLd) {
-	try { pageJsonLd = JSON.parse(page.seo.jsonLd) } catch {}
-}
-
 const lines = (value: string) => value.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.length > 0)
 const heroBg = bgStyle(doorsPatioSrc)
 const phoneHref = `tel:${site.phone.replace(/\D/g, '')}`
@@ -57,6 +41,7 @@ const doorServices = [
 	{
 		title: 'Door replacement',
 		description: 'Replace the door on a suitable frame, or replace the door and frame together.',
+		serviceType: 'Door replacement',
 		icon: 'fa-solid fa-door-open',
 		cta: 'Explore replacements',
 		target: 'services',
@@ -64,18 +49,62 @@ const doorServices = [
 	{
 		title: 'Supply & installation',
 		description: 'We supply and install entry and interior doors, with the scope and materials agreed first.',
+		serviceType: 'Door installation',
 		icon: 'fa-solid fa-box',
 		cta: 'Explore installation',
-		target: 'services',
+		target: 'commercial',
 	},
 	{
 		title: 'Door repairs',
 		description: 'Get help with doors that stick, scrape, will not close, or are difficult to slide.',
+		serviceType: 'Door repair',
 		icon: 'fa-solid fa-wrench',
 		cta: 'Explore repairs',
 		target: 'repairs',
 	},
 ]
+const cardService = (card: {title: string; description: string}) => ({name: card.title, description: card.description})
+const emergencyDescription = [page.emergencyTitle, page.emergencyLead].filter(Boolean).join(' ')
+
+let pageJsonLd: object = buildDoorsPageJsonLd({
+	name: page.seo.title,
+	description: page.seo.description,
+	workTypes: doorServices.map((service) => ({
+		name: service.title,
+		description: service.description,
+		serviceType: service.serviceType,
+	})),
+	catalogs: [
+		{
+			name: page.catalogResidentialLabel,
+			serviceType: 'Door installation and replacement',
+			services: page.residentialCards.map(cardService),
+		},
+		{
+			name: page.catalogCommercialLabel,
+			serviceType: 'Door installation and replacement',
+			services: page.commercialCards.map(cardService),
+		},
+		{
+			name: page.catalogRepairsLabel,
+			serviceType: 'Door repair',
+			services: [
+				...page.repairCards.map(cardService),
+				...(page.emergencyService
+					? [{name: page.emergencyService, description: emergencyDescription}]
+					: []),
+			],
+		},
+	],
+	process: {
+		name: [page.processTitleBefore, page.processTitleEmphasis].filter(Boolean).join(' '),
+		description: page.processLead,
+		steps: page.processSteps.map((step) => ({name: step.title, description: step.description})),
+	},
+})
+if (page.seo.jsonLd) {
+	try { pageJsonLd = JSON.parse(page.seo.jsonLd) } catch {}
+}
 // Intro photo is added here when the asset is ready.
 const introBg = bgStyle(null)
 ---

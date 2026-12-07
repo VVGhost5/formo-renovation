@@ -415,39 +415,112 @@ export function buildPrivacyPageJsonLd(): object {
 	}
 }
 
+export type DoorsServiceLd = {
+	name: string
+	description?: string
+}
+
+export type DoorsWorkTypeLd = {
+	name: string
+	description?: string
+	serviceType: string
+}
+
 export type DoorsCatalogLd = {
 	name: string
-	services: string[]
+	serviceType: string
+	services: DoorsServiceLd[]
+}
+
+export type DoorsProcessLd = {
+	name: string
+	description?: string
+	steps: DoorsServiceLd[]
+}
+
+function schemaText(value: string | undefined): string {
+	return (value ?? '').replace(/\s+/g, ' ').trim()
+}
+
+function uniqueServices(services: DoorsServiceLd[]): Array<{name: string; description: string}> {
+	const seen = new Set<string>()
+	const unique: Array<{name: string; description: string}> = []
+	for (const service of services) {
+		const name = schemaText(service.name)
+		if (!name || seen.has(name)) continue
+		seen.add(name)
+		unique.push({name, description: schemaText(service.description)})
+	}
+	return unique
+}
+
+function serviceOffer(service: {name: string; description: string}, serviceType: string) {
+	const type = schemaText(serviceType)
+	return {
+		'@type': 'Offer',
+		itemOffered: {
+			'@type': 'Service',
+			name: service.name,
+			...(type ? {serviceType: type} : {}),
+			...(service.description ? {description: service.description} : {}),
+		},
+	}
 }
 
 /** WebPage + Service catalog — used on /services/doors/ */
 export function buildDoorsPageJsonLd(opts: {
 	name: string
 	description: string
+	workTypes?: DoorsWorkTypeLd[]
 	catalogs: DoorsCatalogLd[]
+	process?: DoorsProcessLd
 }): object {
 	const pageUrl = `${SITE_URL}/services/doors/`
 	const pageId = `${pageUrl}#webpage`
 	const serviceId = `${pageUrl}#service`
 	const breadcrumbId = `${pageUrl}#breadcrumb`
 	const catalogId = `${pageUrl}#catalog`
+	const processId = `${pageUrl}#process`
 
-	const catalogs = opts.catalogs
+	const workTypes = uniqueServices(
+		(opts.workTypes ?? []).map((work) => ({name: work.name, description: work.description})),
+	).map((work) => {
+		const source = (opts.workTypes ?? []).find((item) => schemaText(item.name) === work.name)
+		return {...work, serviceType: schemaText(source?.serviceType)}
+	})
+	const serviceTypes = workTypes
+		.map((work) => work.serviceType)
+		.filter((type, index, all) => type && all.indexOf(type) === index)
+
+	const workCatalog = workTypes.length
+		? {
+				'@type': 'OfferCatalog',
+				name: 'Kinds of door work',
+				itemListElement: workTypes.map((work) => serviceOffer(work, work.serviceType)),
+			}
+		: null
+
+	const doorCatalogs = opts.catalogs
 		.map((catalog) => {
-			const services = catalog.services.map((service) => service.trim()).filter(Boolean)
-			const unique = services.filter((service, index) => services.indexOf(service) === index)
-			const name = catalog.name.trim()
-			if (!name || !unique.length) return null
+			const name = schemaText(catalog.name)
+			const services = uniqueServices(catalog.services)
+			if (!name || !services.length) return null
 			return {
 				'@type': 'OfferCatalog',
 				name,
-				itemListElement: unique.map((serviceName) => ({
-					'@type': 'Offer',
-					itemOffered: {'@type': 'Service', name: serviceName},
-				})),
+				itemListElement: services.map((service) => serviceOffer(service, catalog.serviceType)),
 			}
 		})
 		.filter((catalog) => catalog !== null)
+
+	const catalogs = [...(workCatalog ? [workCatalog] : []), ...doorCatalogs]
+	const workDescription = workTypes
+		.map((work) => work.description)
+		.filter(Boolean)
+		.join(' ')
+	const steps = uniqueServices(opts.process?.steps ?? []).filter((step) => step.description)
+	const processName = schemaText(opts.process?.name)
+	const processDescription = schemaText(opts.process?.description)
 
 	return {
 		'@context': 'https://schema.org',
@@ -458,6 +531,7 @@ export function buildDoorsPageJsonLd(opts: {
 				url: pageUrl,
 				name: opts.name,
 				description: opts.description,
+				inLanguage: 'en-CA',
 				isPartOf: {'@id': WEBSITE_ID},
 				about: {'@id': serviceId},
 				breadcrumb: {'@id': breadcrumbId},
@@ -475,14 +549,22 @@ export function buildDoorsPageJsonLd(opts: {
 			{
 				'@type': 'Service',
 				'@id': serviceId,
-				name: 'Door Installation & Repair',
-				serviceType: 'Door installation and repair',
+				name: 'Door repair, installation and replacement',
+				...(serviceTypes.length === 1
+					? {serviceType: serviceTypes[0]}
+					: serviceTypes.length > 1
+						? {serviceType: serviceTypes}
+						: {}),
 				url: pageUrl,
-				description: opts.description,
+				description: workDescription || schemaText(opts.description),
 				provider: organizationRef(),
-				areaServed: [
-					{'@type': 'City', name: 'Victoria'},
-					{'@type': 'AdministrativeArea', name: 'Vancouver Island'},
+				areaServed: AREA_SERVED,
+				audience: [
+					{'@type': 'PeopleAudience', audienceType: 'Homeowners'},
+					{
+						'@type': 'BusinessAudience',
+						audienceType: 'Commercial and industrial property owners',
+					},
 				],
 				...(catalogs.length ? {hasOfferCatalog: {'@id': catalogId}} : {}),
 			},
@@ -493,6 +575,24 @@ export function buildDoorsPageJsonLd(opts: {
 							'@id': catalogId,
 							name: 'Door services',
 							itemListElement: catalogs,
+						},
+					]
+				: []),
+			...(steps.length
+				? [
+						{
+							'@type': 'HowTo',
+							'@id': processId,
+							name: processName || 'How door repair, installation and replacement works',
+							...(processDescription ? {description: processDescription} : {}),
+							about: {'@id': serviceId},
+							isPartOf: {'@id': pageId},
+							step: steps.map((step, index) => ({
+								'@type': 'HowToStep',
+								position: index + 1,
+								name: step.name,
+								text: step.description,
+							})),
 						},
 					]
 				: []),
