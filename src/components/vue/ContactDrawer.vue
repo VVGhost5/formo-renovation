@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted } from 'vue'
-import { validateOptionalMessage, validateOptionalPropertyAddress, validateQuickContactFields } from '../../utils/formValidation'
-import { filesToPhotoAttachments, photoSelectionError } from '../../utils/photoAttachments'
+import { validateOptionalMessage, validateQuickContactFields } from '../../utils/formValidation'
 import { formatPhoneInput } from '../../utils/phoneMask'
 import { useWorkingStatus } from '../../utils/useWorkingStatus'
 import FormPrivacyNote from './FormPrivacyNote.vue'
@@ -27,12 +26,7 @@ const callbackOpen = ref(false)
 const name = ref('')
 const emailAddress = ref('')
 const phoneNumber = ref('')
-const propertyAddress = ref('')
 const message = ref('')
-type PhotoPreview = { file: File; url: string; name: string }
-const photoPreviews = ref<PhotoPreview[]>([])
-const photosError = ref('')
-const photosInput = ref<HTMLInputElement | null>(null)
 const submitted = ref(false)
 const submitting = ref(false)
 const submitError = ref('')
@@ -52,47 +46,12 @@ function toggleCallback() {
   callbackOpen.value = !callbackOpen.value
 }
 
-function revokePreviews(list: PhotoPreview[]) {
-  for (const item of list) URL.revokeObjectURL(item.url)
-}
-
-function openPhotos() {
-  photosInput.value?.click()
-}
-
-function onPhotosSelected(event: Event) {
-  const input = event.target as HTMLInputElement
-  const incoming = Array.from(input.files ?? [])
-  const merged = [...photoPreviews.value.map((item) => item.file), ...incoming]
-  const error = photoSelectionError(merged)
-  input.value = ''
-  if (error) {
-    photosError.value = error
-    return
-  }
-  photosError.value = ''
-  revokePreviews(photoPreviews.value)
-  photoPreviews.value = merged.map((file) => ({
-    file,
-    name: file.name,
-    url: URL.createObjectURL(file),
-  }))
-}
-
-function removePhoto(index: number) {
-  const removed = photoPreviews.value[index]
-  if (removed) URL.revokeObjectURL(removed.url)
-  photoPreviews.value = photoPreviews.value.filter((_, i) => i !== index)
-  photosError.value = ''
-}
-
 async function handleSubmit() {
   const errors = validateQuickContactFields({
     name: name.value,
     email: emailAddress.value,
     phone: phoneNumber.value,
     message: message.value,
-    propertyAddress: propertyAddress.value,
   })
   fieldErrors.value = errors
   if (Object.keys(errors).length > 0) return
@@ -100,9 +59,6 @@ async function handleSubmit() {
   submitting.value = true
   submitError.value = ''
   try {
-    const photos = photoPreviews.value.length
-      ? await filesToPhotoAttachments(photoPreviews.value.map((item) => item.file))
-      : []
     const res = await fetch('/api/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -111,16 +67,12 @@ async function handleSubmit() {
         Name: name.value.trim(),
         Email: emailAddress.value.trim(),
         Phone: phoneNumber.value.trim(),
-        propertyAddress: propertyAddress.value.trim(),
         Message: message.value.trim(),
         Timestamp: new Date().toISOString(),
-        photos,
       }),
     })
     const data = await res.json()
     if (data.ok) {
-      revokePreviews(photoPreviews.value)
-      photoPreviews.value = []
       submitted.value = true
     } else {
       submitError.value = 'Something went wrong. Please try again.'
@@ -138,13 +90,6 @@ function clearFieldError(field: string) {
     delete next[field]
     fieldErrors.value = next
   }
-}
-
-function onAddressInput(event: Event) {
-  const value = (event.target as HTMLInputElement).value
-  const error = validateOptionalPropertyAddress(value)
-  if (error) fieldErrors.value = { ...fieldErrors.value, propertyAddress: error }
-  else clearFieldError('propertyAddress')
 }
 
 function onMessageInput(event: Event) {
@@ -170,7 +115,6 @@ onMounted(() => {
 })
 onUnmounted(() => {
   document.removeEventListener('keydown', onKey)
-  revokePreviews(photoPreviews.value)
 })
 </script>
 
@@ -307,54 +251,16 @@ onUnmounted(() => {
                   />
                   <span v-if="fieldErrors.phone" class="fg-error" role="alert">{{ fieldErrors.phone }}</span>
                 </div>
-                <div class="cd-fg" :class="{ 'fg--error': fieldErrors.propertyAddress }">
-                  <label for="cd-property-address">{{ quickForm?.propertyAddressLabel || 'Property address' }}</label>
-                  <input
-                    id="cd-property-address"
-                    v-model="propertyAddress"
-                    type="text"
-                    :placeholder="quickForm?.propertyAddressPlaceholder || 'Write your address, or describe your location'"
-                    autocomplete="street-address"
-                    @input="onAddressInput"
-                  />
-                  <span v-if="fieldErrors.propertyAddress" class="fg-error" role="alert">{{ fieldErrors.propertyAddress }}</span>
-                </div>
                 <div class="cd-fg" :class="{ 'fg--error': fieldErrors.message }">
                   <label for="cd-message">{{ quickForm?.messageLabel || 'Tell us about your project' }}</label>
                   <textarea
                     id="cd-message"
                     v-model="message"
-                    :placeholder="quickForm?.messagePlaceholder || 'Describe your project briefly…'"
+                    :placeholder="quickForm?.messagePlaceholder || 'Describe your issue...'"
                     rows="3"
                     @input="onMessageInput"
                   ></textarea>
                   <span v-if="fieldErrors.message" class="fg-error" role="alert">{{ fieldErrors.message }}</span>
-                </div>
-                <div class="hfo-photos">
-                  <div class="hfo-photos-label">Photos <span class="hfo-photos-opt">(optional)</span></div>
-                  <div class="hfo-photos-drop">
-                    <button type="button" class="hfo-photos-btn" @click="openPhotos">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-                      Attach photos
-                    </button>
-                    <input
-                      ref="photosInput"
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      style="display:none"
-                      aria-label="Attach photos"
-                      @change="onPhotosSelected"
-                    />
-                    <p class="hfo-photos-hint">Add up to 5 photos of the issue.</p>
-                  </div>
-                  <div v-if="photoPreviews.length" class="hfo-photos-previews">
-                    <div v-for="(photo, index) in photoPreviews" :key="photo.url" class="hfo-photo-thumb">
-                      <img :src="photo.url" :alt="photo.name" />
-                      <button type="button" class="hfo-photo-remove" :aria-label="`Remove ${photo.name}`" @click="removePhoto(index)">×</button>
-                    </div>
-                  </div>
-                  <p v-if="photosError" class="hfo-photos-error" role="alert">{{ photosError }}</p>
                 </div>
                 <p v-if="submitError" class="cd-error">{{ submitError }}</p>
                 <button

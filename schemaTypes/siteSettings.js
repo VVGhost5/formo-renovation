@@ -29,10 +29,10 @@ export default defineType({
       'quickPropertyAddress',
       'Property address',
       'Property address',
-      'Write your address, or describe your location',
+      'Street address, unit number, city',
       'quickForm',
     ),
-    ...labelAndPlaceholder('quickMessage', 'Message', 'Tell us about your project', 'Describe your project briefly…', 'quickForm'),
+    ...labelAndPlaceholder('quickMessage', 'Message', 'Tell us about your project', 'Describe your issue...', 'quickForm'),
     defineField({
       name: 'footerDescription',
       title: 'Footer description',

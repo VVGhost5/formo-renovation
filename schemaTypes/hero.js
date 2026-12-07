@@ -65,7 +65,7 @@ export default defineType({
       'propertyAddress',
       'Property address',
       'Property address',
-      'Write your address, or describe your location',
+      'Street address, unit number, city',
       'form',
     ),
     ...labelAndPlaceholder('message', 'Message', 'Message (optional)', 'Describe your issue...', 'form'),

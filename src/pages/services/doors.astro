@@ -10,9 +10,11 @@ import {
 	getDoorsPage,
 	getSiteSettings,
 	getHomeContact,
+	getHeroContent,
 	DEFAULT_DOORS_PAGE,
 	DEFAULT_SITE_SETTINGS,
 	DEFAULT_HOME_CONTACT,
+	DEFAULT_HERO,
 } from '../../utils/sanity'
 import {doorsCommercialSrc, doorsPatioSrc} from '../../utils/doorsImages'
 import {bgStyle} from '../../utils/sanity/backgrounds'
@@ -22,16 +24,21 @@ import HeroContactForm from '../../components/HeroContactForm.astro'
 let page = DEFAULT_DOORS_PAGE
 let site = DEFAULT_SITE_SETTINGS
 let contact = DEFAULT_HOME_CONTACT
+let homeHero = DEFAULT_HERO
 
 try {
-	;[page, site, contact] = await Promise.all([
+	;[page, site, contact, homeHero] = await Promise.all([
 		getDoorsPage(),
 		getSiteSettings(),
 		getHomeContact(),
+		getHeroContent(),
 	])
 } catch (err) {
 	console.warn('[sanity] Doors page fallback.', err)
 }
+
+const estimateFormTitle = homeHero.formTitle || DEFAULT_HERO.formTitle
+const estimateFormSubtext = homeHero.formSubtext || DEFAULT_HERO.formSubtext
 
 
 const lines = (value: string) => value.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.length > 0)
@@ -143,6 +150,8 @@ const introBg = bgStyle(null)
         </div>
         <div class="hero-right">
           <HeroContactForm
+            formTitle={estimateFormTitle}
+            formSubtext={estimateFormSubtext}
             service="Doors"
             serviceCategory="doors"
             formId="hero-form"

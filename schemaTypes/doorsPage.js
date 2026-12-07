@@ -85,7 +85,7 @@ export default defineType({
     ...labelAndPlaceholder('estimateEmail', 'Email', 'Email', 'mymail@example.com', 'estimate'),
     ...labelAndPlaceholder('estimatePhone', 'Phone', 'Phone number', '+1 (250) 000-0000', 'estimate'),
     ...labelAndPlaceholder('estimateService', 'Service', 'Service', 'Select a service', 'estimate'),
-    ...labelAndPlaceholder('estimateMessage', 'Project details', 'Project details', 'What would you like us to help with?', 'estimate'),
+    ...labelAndPlaceholder('estimateMessage', 'Project details', 'Project details', 'Describe your issue...', 'estimate'),
 
     defineField({name: 'residentialEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'residential', initialValue: 'For your home'}),
     defineField({name: 'residentialTitleBefore', title: 'Title — first line', type: 'string', fieldset: 'residential', initialValue: 'Make yourself'}),
