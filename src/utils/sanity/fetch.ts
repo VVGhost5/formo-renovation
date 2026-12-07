@@ -5,6 +5,7 @@ import {urlForImage} from './image'
 import {categoryLabel, normalizeCategories, projectMatchesCategory, isPortfolioCategory} from './categories'
 import {servicePageSlug, DEFAULT_SERVICE_PORTFOLIO_CATEGORIES} from './serviceSlug'
 import type {ServiceOrderRef} from './serviceOrder'
+import {alignTimingCopy, FORM_RESPONSE_NOTE} from '../responseTimes'
 import {
 	DEFAULT_ABOUT_PAGE,
 	DEFAULT_CONTACTS_PAGE,
@@ -420,8 +421,8 @@ export function mapHero(doc: Record<string, unknown> | null): HeroContent {
 		primaryCtaLabel: str(d.primaryCtaLabel as string),
 		secondaryCtaLabel: str(d.secondaryCtaLabel as string),
 		formTitle: str(d.formTitle as string),
-		formSubtext: str(d.formSubtext as string),
-		formNote: str(d.formNote as string),
+		formSubtext: alignTimingCopy(str(d.formSubtext as string)),
+		formNote: alignTimingCopy(str(d.formNote as string)),
 		nameLabel: str(d.nameLabel, DEFAULT_HERO.nameLabel),
 		namePlaceholder: str(d.namePlaceholder, DEFAULT_HERO.namePlaceholder),
 		phoneLabel: str(d.phoneLabel, DEFAULT_HERO.phoneLabel),
@@ -461,7 +462,7 @@ export function mapSiteSettings(doc: Record<string, unknown> | null): SiteSettin
 		phone: str(d.phone),
 		workingHours: str(d.workingHours, DEFAULT_SITE_SETTINGS.workingHours),
 		email: str(d.email),
-		emailNote: str(d.emailNote),
+		emailNote: alignTimingCopy(str(d.emailNote, FORM_RESPONSE_NOTE)),
 		notificationEmail: str(d.notificationEmail),
 		whatsapp: str(d.whatsapp),
 		whatsappNote: str(d.whatsappNote),
@@ -594,7 +595,7 @@ export function mapHomeProcess(doc: Record<string, unknown> | null): HomeProcess
 		.filter((s) => s?.title)
 		.map((s) => ({
 			title: str(s.title),
-			description: str(s.description),
+			description: alignTimingCopy(str(s.description)),
 		}))
 	return {
 		isShowed: shown((d as {isShowed?: boolean}).isShowed, DEFAULT_HOME_PROCESS.isShowed),
@@ -631,7 +632,7 @@ export function mapHomePricing(doc: Record<string, unknown> | null): HomePricing
 		factors,
 		ctaLabel: str(d.ctaLabel),
 		ctaTitle: str(d.ctaTitle),
-		ctaSubtext: str(d.ctaSubtext),
+		ctaSubtext: alignTimingCopy(str(d.ctaSubtext)),
 		ctaPrimaryLabel: str(d.ctaPrimaryLabel),
 		ctaSecondaryLabel: str(d.ctaSecondaryLabel),
 	}
@@ -648,7 +649,7 @@ export function mapHomeContact(doc: Record<string, unknown> | null): HomeContact
 		lead: str(d.lead),
 		ctaLabel: str(d.ctaLabel),
 		formTitle: str(d.formTitle),
-		formSubtext: str(d.formSubtext),
+		formSubtext: alignTimingCopy(str(d.formSubtext)),
 		firstNameLabel: str(d.firstNameLabel, DEFAULT_HOME_CONTACT.firstNameLabel),
 		firstNamePlaceholder: str(d.firstNamePlaceholder, DEFAULT_HOME_CONTACT.firstNamePlaceholder),
 		lastNameLabel: str(d.lastNameLabel, DEFAULT_HOME_CONTACT.lastNameLabel),
@@ -841,7 +842,7 @@ export function mapServicesPage(doc: Record<string, unknown> | null): ServicesPa
 		.map((s) => ({
 			icon: str(s.icon),
 			title: str(s.title),
-			body: str(s.body),
+			body: alignTimingCopy(str(s.body)),
 		}))
 
 	const pricingCards = ((d as {pricingCards?: PricingHintCard[]}).pricingCards ?? [])
@@ -849,12 +850,12 @@ export function mapServicesPage(doc: Record<string, unknown> | null): ServicesPa
 		.map((c) => ({
 			icon: str(c.icon),
 			title: str(c.title),
-			body: str(c.body),
+			body: alignTimingCopy(str(c.body)),
 		}))
 
 	const faqItems = ((d as {faqItems?: FaqItem[]}).faqItems ?? [])
 		.filter((f) => f?.question)
-		.map((f) => ({question: str(f.question), answer: str(f.answer)}))
+		.map((f) => ({question: str(f.question), answer: alignTimingCopy(str(f.answer))}))
 
 	return {
 		...base,
@@ -1023,7 +1024,7 @@ function mapDoorsSteps(raw: unknown, fallback: DoorsStep[]): DoorsStep[] {
 	const steps = raw
 		.map((item) => {
 			const step = item as Partial<DoorsStep>
-			return {title: str(step.title), description: str(step.description)}
+			return {title: str(step.title), description: alignTimingCopy(str(step.description))}
 		})
 		.filter((step) => step.title)
 	return steps.length ? steps : fallback
@@ -1126,7 +1127,7 @@ export function mapContactsPage(doc: Record<string, unknown> | null): ContactsPa
 		formEyebrow: str(d.formEyebrow),
 		formTitleBefore: str(d.formTitleBefore),
 		formTitleEmphasis: str(d.formTitleEmphasis),
-		formSubtext: str(d.formSubtext),
+		formSubtext: alignTimingCopy(str(d.formSubtext)),
 		firstNameLabel: str(d.firstNameLabel, DEFAULT_CONTACTS_PAGE.firstNameLabel),
 		firstNamePlaceholder: str(d.firstNamePlaceholder, DEFAULT_CONTACTS_PAGE.firstNamePlaceholder),
 		lastNameLabel: str(d.lastNameLabel, DEFAULT_CONTACTS_PAGE.lastNameLabel),
@@ -1258,7 +1259,7 @@ export function mapServicePage(
 
 	const faqItems = (d.faqItems ?? [])
 		.filter((f) => f?.question)
-		.map((f) => ({question: str(f.question), answer: str(f.answer)}))
+		.map((f) => ({question: str(f.question), answer: alignTimingCopy(str(f.answer))}))
 
 	return {
 		...base,

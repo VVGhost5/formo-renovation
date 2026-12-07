@@ -3,6 +3,7 @@ import FormPrivacyNote from './FormPrivacyNote.astro'
 import FieldLabel from './FieldLabel.astro'
 import PhotoUpload from './PhotoUpload.astro'
 import { DEFAULT_FORM_PRIVACY_NOTICE } from '../utils/formPrivacyNotice'
+import { FORM_RESPONSE_PROMISE } from '../utils/responseTimes'
 
 interface Props {
 	formTitle?: string
@@ -93,7 +94,7 @@ const {
     <FormPrivacyNote text={formPrivacyNotice} />
   </form>
   <div class="hfo-success" id="hf-success" style="display:none;text-align:center;padding:12px 0;color:#c8a96e;font-weight:600;">
-    ✓ Sent! We'll be in touch soon.
+    ✓ Sent! {FORM_RESPONSE_PROMISE}
   </div>
 </div>
 
