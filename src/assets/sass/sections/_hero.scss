@@ -148,8 +148,10 @@
   padding: 72px var(--px) 72px 24px;
 }
 
+#hero-form { scroll-margin-top: 80px; }
+
 .hero-form-overlay {
-  width: min(360px, 100%);
+  width: min(400px, 100%);
   background: rgba(255,255,255,0.97);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -230,9 +232,79 @@
   &:hover { opacity: 0.85; transform: translateY(-1px); }
 }
 
-.hfo-note {
-  font-size: 0.75rem; color: var(--text-dim); text-align: center;
-  margin-top: 10px; line-height: 1.4;
+// ── Photos upload block ──────────────────────────────────────────────────────
+.hfo-photos {
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+.hfo-photos-label {
+  font-size: 0.8125rem; font-weight: 600; color: var(--text-dark);
+}
+
+.hfo-photos-opt {
+  font-weight: 400; color: var(--text-light);
+}
+
+.hfo-photos-drop {
+  border: 1.5px dashed rgba(28,20,13,0.22);
+  border-radius: var(--r-sm);
+  padding: 14px 16px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  background: var(--hero-bg);
+  transition: border-color .2s;
+
+  &:hover { border-color: var(--gold); }
+}
+
+.hfo-photos-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #fff; color: var(--text-dark);
+  border: 1px solid rgba(28,20,13,0.2); border-radius: var(--r-pill);
+  padding: 9px 20px;
+  font-family: var(--font); font-size: 0.875rem; font-weight: 500;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+
+  &:hover { border-color: var(--gold); background: #fdf8f2; }
+
+  svg { flex-shrink: 0; color: var(--gold); }
+}
+
+.hfo-photos-hint {
+  font-size: 0.75rem; color: var(--text-dim); margin: 0; text-align: center;
+}
+
+.hfo-photos-error {
+  font-size: 0.75rem; color: #c0392b; margin: 0;
+}
+
+.hfo-photos-previews {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px;
+}
+
+.hfo-photo-thumb {
+  position: relative; width: 60px; height: 60px; flex-shrink: 0;
+  border-radius: 6px; overflow: hidden;
+  border: 1px solid rgba(28,20,13,0.14);
+
+  img {
+    width: 100%; height: 100%; object-fit: cover;
+    border-radius: 0;
+    // reset textarea overrides that might apply via parent
+    border: none; padding: 0; background: transparent;
+  }
+}
+
+.hfo-photo-remove {
+  position: absolute; top: 2px; right: 2px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(0,0,0,0.6); color: #fff;
+  border: none; cursor: pointer;
+  font-size: 12px; font-weight: 700; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s;
+
+  &:hover { background: rgba(0,0,0,0.85); }
 }
 
 // ── Tablet ──────────────────────────────────────────────

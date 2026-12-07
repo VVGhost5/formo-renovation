@@ -82,6 +82,7 @@ const HERO_Q = defineQuery(`coalesce(*[_id == "hero"][0], *[_type == "hero"][0])
   primaryCtaLabel, secondaryCtaLabel, formTitle, formSubtext, formNote,
   nameLabel, namePlaceholder, phoneLabel, phonePlaceholder,
   emailLabel, emailPlaceholder, propertyAddressLabel, propertyAddressPlaceholder,
+  messageLabel, messagePlaceholder,
   backgroundImage{ asset, alt }
 }`)
 
@@ -91,7 +92,8 @@ const SITE_Q = defineQuery(`*[_id == "siteSettings"][0]{
   footerDescription, phone, workingHours, email, emailNote, notificationEmail,
   whatsapp, whatsappNote, serviceArea, serviceAreaNote,
   instagramUrl, facebookUrl, houzzUrl, homestarsUrl, formPrivacyNotice,
-  quickNameLabel, quickNamePlaceholder, quickContactLabel, quickContactPlaceholder,
+  quickNameLabel, quickNamePlaceholder, quickEmailLabel, quickEmailPlaceholder,
+  quickPhoneLabel, quickPhonePlaceholder, quickPropertyAddressLabel, quickPropertyAddressPlaceholder,
   quickMessageLabel, quickMessagePlaceholder
 }`)
 
@@ -143,6 +145,7 @@ const CONTACT_HOME_Q = defineQuery(`*[_id == "homeContact"][0]{
   eyebrow, headline, headlineEmphasis, lead, ctaLabel, formTitle, formSubtext,
   firstNameLabel, firstNamePlaceholder, lastNameLabel, lastNamePlaceholder,
   emailLabel, emailPlaceholder, phoneLabel, phonePlaceholder,
+  propertyAddressLabel, propertyAddressPlaceholder,
   serviceLabel, servicePlaceholder, messageLabel, messagePlaceholder,
   photo{ asset, alt }, photoAlt
 }`)
@@ -302,7 +305,8 @@ const CONTACTS_PAGE_Q = defineQuery(`*[_id == "contactsPage"][0]{
   formEyebrow, formTitleBefore, formTitleEmphasis, formSubtext,
   firstNameLabel, firstNamePlaceholder, lastNameLabel, lastNamePlaceholder,
   emailLabel, emailPlaceholder, phoneLabel, phonePlaceholder,
-  locationLabel, locationPlaceholder, servicesLabel, budgetLabel,
+  locationLabel, locationPlaceholder, propertyAddressLabel, propertyAddressPlaceholder,
+  servicesLabel, budgetLabel,
   startDateLabel, startDatePlaceholder, messageLabel, messagePlaceholder,
   sourceLabel, sourcePlaceholder
 }`)
@@ -312,7 +316,6 @@ const DOORS_PAGE_Q = defineQuery(`*[_id == "doorsPage"][0]{
   pageSeo{ title, description, ogImage{ asset, alt }, jsonLd },
   heroEyebrow, heroTitleBefore, heroTitleEmphasis, heroSubtitle,
   heroPrimaryCtaLabel, heroSecondaryCtaLabel, heroImageAlt, heroCaption,
-  stripItems, stripLocation,
   introEyebrow, introTitleBefore, introTitleEmphasis, introBody,
   introLinkLabel, introLinkHref, availabilityLabel,
   estimateEyebrow, estimateTitle, estimateLead, estimateSubmitLabel,
@@ -427,6 +430,8 @@ export function mapHero(doc: Record<string, unknown> | null): HeroContent {
 		emailPlaceholder: str(d.emailPlaceholder, DEFAULT_HERO.emailPlaceholder),
 		propertyAddressLabel: str(d.propertyAddressLabel, DEFAULT_HERO.propertyAddressLabel),
 		propertyAddressPlaceholder: str(d.propertyAddressPlaceholder, DEFAULT_HERO.propertyAddressPlaceholder),
+		messageLabel: str(d.messageLabel, DEFAULT_HERO.messageLabel),
+		messagePlaceholder: str(d.messagePlaceholder, DEFAULT_HERO.messagePlaceholder),
 		backgroundImageUrl: urlForImage(d.backgroundImage as never) ?? '',
 		backgroundImageAlt: alt || null,
 	}
@@ -438,8 +443,12 @@ export function mapSiteSettings(doc: Record<string, unknown> | null): SiteSettin
 		testimonialsBackground?: {alt?: string}
 		quickNameLabel?: string
 		quickNamePlaceholder?: string
-		quickContactLabel?: string
-		quickContactPlaceholder?: string
+		quickEmailLabel?: string
+		quickEmailPlaceholder?: string
+		quickPhoneLabel?: string
+		quickPhonePlaceholder?: string
+		quickPropertyAddressLabel?: string
+		quickPropertyAddressPlaceholder?: string
 		quickMessageLabel?: string
 		quickMessagePlaceholder?: string
 	}
@@ -466,8 +475,12 @@ export function mapSiteSettings(doc: Record<string, unknown> | null): SiteSettin
 		quickForm: {
 			nameLabel: str(d.quickNameLabel, DEFAULT_SITE_SETTINGS.quickForm.nameLabel),
 			namePlaceholder: str(d.quickNamePlaceholder, DEFAULT_SITE_SETTINGS.quickForm.namePlaceholder),
-			contactLabel: str(d.quickContactLabel, DEFAULT_SITE_SETTINGS.quickForm.contactLabel),
-			contactPlaceholder: str(d.quickContactPlaceholder, DEFAULT_SITE_SETTINGS.quickForm.contactPlaceholder),
+			emailLabel: str(d.quickEmailLabel, DEFAULT_SITE_SETTINGS.quickForm.emailLabel),
+			emailPlaceholder: str(d.quickEmailPlaceholder, DEFAULT_SITE_SETTINGS.quickForm.emailPlaceholder),
+			phoneLabel: str(d.quickPhoneLabel, DEFAULT_SITE_SETTINGS.quickForm.phoneLabel),
+			phonePlaceholder: str(d.quickPhonePlaceholder, DEFAULT_SITE_SETTINGS.quickForm.phonePlaceholder),
+			propertyAddressLabel: str(d.quickPropertyAddressLabel, DEFAULT_SITE_SETTINGS.quickForm.propertyAddressLabel),
+			propertyAddressPlaceholder: str(d.quickPropertyAddressPlaceholder, DEFAULT_SITE_SETTINGS.quickForm.propertyAddressPlaceholder),
 			messageLabel: str(d.quickMessageLabel, DEFAULT_SITE_SETTINGS.quickForm.messageLabel),
 			messagePlaceholder: str(d.quickMessagePlaceholder, DEFAULT_SITE_SETTINGS.quickForm.messagePlaceholder),
 		},
@@ -644,6 +657,8 @@ export function mapHomeContact(doc: Record<string, unknown> | null): HomeContact
 		emailPlaceholder: str(d.emailPlaceholder, DEFAULT_HOME_CONTACT.emailPlaceholder),
 		phoneLabel: str(d.phoneLabel, DEFAULT_HOME_CONTACT.phoneLabel),
 		phonePlaceholder: str(d.phonePlaceholder, DEFAULT_HOME_CONTACT.phonePlaceholder),
+		propertyAddressLabel: str(d.propertyAddressLabel, DEFAULT_HOME_CONTACT.propertyAddressLabel),
+		propertyAddressPlaceholder: str(d.propertyAddressPlaceholder, DEFAULT_HOME_CONTACT.propertyAddressPlaceholder),
 		serviceLabel: str(d.serviceLabel, DEFAULT_HOME_CONTACT.serviceLabel),
 		servicePlaceholder: str(d.servicePlaceholder, DEFAULT_HOME_CONTACT.servicePlaceholder),
 		messageLabel: str(d.messageLabel, DEFAULT_HOME_CONTACT.messageLabel),
@@ -1027,9 +1042,8 @@ function mapDoorsStats(raw: unknown, fallback: DoorsProofStat[]): DoorsProofStat
 
 export function mapDoorsPage(doc: Record<string, unknown> | null): DoorsPageContent {
 	if (!doc) return DEFAULT_DOORS_PAGE
-	const d = doc as DoorsPageContent & {pageSeo?: RawPageSeo; stripItems?: string[]}
+	const d = doc as DoorsPageContent & {pageSeo?: RawPageSeo}
 	const fallback = DEFAULT_DOORS_PAGE
-	const stripItems = (d.stripItems ?? []).map((item) => str(item)).filter(Boolean)
 	return {
 		seo: mapPageSeo(d.pageSeo, fallback.seo, null),
 		heroEyebrow: str(d.heroEyebrow, fallback.heroEyebrow),
@@ -1040,8 +1054,6 @@ export function mapDoorsPage(doc: Record<string, unknown> | null): DoorsPageCont
 		heroSecondaryCtaLabel: str(d.heroSecondaryCtaLabel, fallback.heroSecondaryCtaLabel),
 		heroImageAlt: str(d.heroImageAlt, fallback.heroImageAlt),
 		heroCaption: str(d.heroCaption, fallback.heroCaption),
-		stripItems: stripItems.length ? stripItems : fallback.stripItems,
-		stripLocation: str(d.stripLocation, fallback.stripLocation),
 		introEyebrow: str(d.introEyebrow, fallback.introEyebrow),
 		introTitleBefore: str(d.introTitleBefore, fallback.introTitleBefore),
 		introTitleEmphasis: str(d.introTitleEmphasis, fallback.introTitleEmphasis),
@@ -1125,6 +1137,8 @@ export function mapContactsPage(doc: Record<string, unknown> | null): ContactsPa
 		phonePlaceholder: str(d.phonePlaceholder, DEFAULT_CONTACTS_PAGE.phonePlaceholder),
 		locationLabel: str(d.locationLabel, DEFAULT_CONTACTS_PAGE.locationLabel),
 		locationPlaceholder: str(d.locationPlaceholder, DEFAULT_CONTACTS_PAGE.locationPlaceholder),
+		propertyAddressLabel: str(d.propertyAddressLabel, DEFAULT_CONTACTS_PAGE.propertyAddressLabel),
+		propertyAddressPlaceholder: str(d.propertyAddressPlaceholder, DEFAULT_CONTACTS_PAGE.propertyAddressPlaceholder),
 		servicesLabel: str(d.servicesLabel, DEFAULT_CONTACTS_PAGE.servicesLabel),
 		budgetLabel: str(d.budgetLabel, DEFAULT_CONTACTS_PAGE.budgetLabel),
 		startDateLabel: str(d.startDateLabel, DEFAULT_CONTACTS_PAGE.startDateLabel),

@@ -23,6 +23,13 @@ export default defineType({
     ...labelAndPlaceholder('email', 'Email', 'Email', 'mymail@example.com', 'form'),
     ...labelAndPlaceholder('phone', 'Phone', 'Phone number', '+1 (250) 000-0000', 'form'),
     ...labelAndPlaceholder('location', 'Project location', 'Project Location', 'e.g. Fairfield, Victoria, BC', 'form'),
+    ...labelAndPlaceholder(
+      'propertyAddress',
+      'Property address',
+      'Property address',
+      'Write your address, or describe your location',
+      'form',
+    ),
     labelOnly('services', 'Services', "Services You're Interested In", 'form'),
     labelOnly('budget', 'Budget', 'Approximate Budget', 'form'),
     ...labelAndPlaceholder('startDate', 'Start date', 'Ideal Start Date', 'e.g. September 2025, ASAP, or flexible', 'form'),

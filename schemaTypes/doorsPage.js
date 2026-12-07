@@ -38,7 +38,6 @@ export default defineType({
   type: 'document',
   fieldsets: [
     {name: 'hero', title: 'Hero', options: {collapsible: true}},
-    {name: 'strip', title: 'Service strip', options: {collapsible: true, collapsed: true}},
     {name: 'intro', title: 'Intro', options: {collapsible: true, collapsed: true}},
     {name: 'estimate', title: 'Estimate panel', options: {collapsible: true, collapsed: true}},
     {name: 'residential', title: 'Residential', options: {collapsible: true, collapsed: true}},
@@ -62,16 +61,6 @@ export default defineType({
     defineField({name: 'heroSecondaryCtaLabel', title: 'Secondary link', type: 'string', fieldset: 'hero', initialValue: 'Explore doors'}),
     defineField({name: 'heroImageAlt', title: 'Hero image alt', type: 'string', fieldset: 'hero', initialValue: 'Architectural concept: a modern West Coast home with cedar siding and a charcoal entry door'}),
     defineField({name: 'heroCaption', title: 'Hero caption', type: 'string', fieldset: 'hero', initialValue: 'Made for the way you live.'}),
-
-    defineField({
-      name: 'stripItems',
-      title: 'Strip labels',
-      type: 'array',
-      of: [{type: 'string'}],
-      fieldset: 'strip',
-      initialValue: ['New doors', 'Replacements', 'Repairs'],
-    }),
-    defineField({name: 'stripLocation', title: 'Strip location', type: 'string', fieldset: 'strip', initialValue: 'Homes & businesses in Victoria, BC'}),
 
     defineField({name: 'introEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'intro', initialValue: 'Meet Formo'}),
     defineField({name: 'introTitleBefore', title: 'Title — first line', type: 'string', fieldset: 'intro', initialValue: 'Good design.'}),

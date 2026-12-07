@@ -3,6 +3,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import logoWhite from '../../assets/images/brand-icon.svg'
 import ContactDrawer from './ContactDrawer.vue'
 import type { QuickFormCopy } from '../../utils/sanity/types'
+import { useWorkingStatus } from '../../utils/useWorkingStatus'
 
 type Page = 'home' | 'portfolio' | 'services' | 'contacts' | 'about-us' | 'reviews'
 const props = defineProps<{
@@ -11,6 +12,8 @@ const props = defineProps<{
   email?: string
   workingHours?: string
   emailNote?: string
+  whatsapp?: string
+  whatsappNote?: string
   formPrivacyNotice?: string
   quickForm?: QuickFormCopy
 }>()
@@ -18,6 +21,7 @@ const props = defineProps<{
 const menuOpen   = ref(false)
 const scrolled   = ref(false)
 const drawerOpen = ref(false)
+const online = useWorkingStatus(() => props.workingHours)
 
 function toggleMenu()  { menuOpen.value = !menuOpen.value }
 function closeMenu()   { menuOpen.value = false }
@@ -44,7 +48,15 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
       <li><a href="/contacts/"  :class="{ active: page === 'contacts' }">Contact</a></li>
     </ul>
 
-    <button class="nav-cta" @click="openDrawer">Contact us →</button>
+    <button class="nav-cta" @click="openDrawer">
+      <span
+        v-if="online !== null"
+        class="hours-dot"
+        :class="online ? 'is-online' : 'is-offline'"
+        aria-hidden="true"
+      ></span>
+      Contact us →
+    </button>
 
     <button
       class="nav-hamburger"
@@ -63,7 +75,15 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
     <a href="/about-us/"  @click="closeMenu" :class="{ active: page === 'about-us' }">About Us</a>
     <a href="/reviews/"   @click="closeMenu" :class="{ active: page === 'reviews' }">Reviews</a>
     <a href="/contacts/"  @click="closeMenu" :class="{ active: page === 'contacts' }">Contact</a>
-    <button class="mob-cta" @click="openDrawer">Contact us →</button>
+    <button class="mob-cta" @click="openDrawer">
+      <span
+        v-if="online !== null"
+        class="hours-dot"
+        :class="online ? 'is-online' : 'is-offline'"
+        aria-hidden="true"
+      ></span>
+      Contact us →
+    </button>
   </div>
 
   <ContactDrawer
@@ -72,6 +92,8 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
     :email="email"
     :working-hours="workingHours"
     :email-note="emailNote"
+    :whatsapp="whatsapp"
+    :whatsapp-note="whatsappNote"
     :form-privacy-notice="formPrivacyNotice"
     :quick-form="quickForm"
     @close="closeDrawer"

@@ -13,6 +13,7 @@ import '@fontsource/roboto-mono/latin-300.css'
 import '@fontsource/roboto-mono/latin-400.css'
 import '@fontsource/roboto-mono/latin-500.css'
 import {isDevSite} from '../utils/siteEnv'
+import {stripPremisesFromJsonLd} from '../utils/structuredData'
 
 interface Props {
   title?: string
@@ -25,6 +26,8 @@ const {
   description = 'Premium renovation and interior finishing solutions for homes across Victoria and Vancouver Island, BC.',
   jsonLd,
 } = Astro.props
+
+const safeJsonLd = jsonLd ? stripPremisesFromJsonLd(jsonLd) : undefined
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 ---
@@ -42,7 +45,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
     <title>{title}</title>
     {isDevSite && <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />}
     {!isDevSite && <link rel="sitemap" href="/sitemap-index.xml" />}
-    {!isDevSite && jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
+    {!isDevSite && safeJsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(safeJsonLd)} />}
     {!isDevSite && (
       <>
         <!-- Google tag (gtag.js) -->

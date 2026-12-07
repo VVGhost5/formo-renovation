@@ -1,0 +1,206 @@
+---
+import FormPrivacyNote from './FormPrivacyNote.astro'
+import FieldLabel from './FieldLabel.astro'
+import PhotoUpload from './PhotoUpload.astro'
+import { DEFAULT_FORM_PRIVACY_NOTICE } from '../utils/formPrivacyNotice'
+
+interface Props {
+	formTitle?: string
+	formSubtext?: string
+	formPrivacyNotice?: string
+	service?: string           // hidden Service value sent in request body
+	serviceCategory?: string   // when provided, fires trackLeadOnce on success
+	formId?: string            // used for analytics; DOM ids are always hf-* / hero-form
+	nameLabel?: string
+	namePlaceholder?: string
+	emailLabel?: string
+	emailPlaceholder?: string
+	phoneLabel?: string
+	phonePlaceholder?: string
+	propertyAddressLabel?: string
+	propertyAddressPlaceholder?: string
+	messageLabel?: string
+	messagePlaceholder?: string
+}
+
+const {
+	formTitle,
+	formSubtext,
+	formPrivacyNotice = DEFAULT_FORM_PRIVACY_NOTICE,
+	service,
+	serviceCategory,
+	formId = 'hero-form',
+	nameLabel = 'Name',
+	namePlaceholder = 'Your full name',
+	emailLabel = 'Email',
+	emailPlaceholder = 'your@email.com',
+	phoneLabel = 'Phone',
+	phonePlaceholder = '(250) 000-0000',
+	propertyAddressLabel = 'Property Address',
+	propertyAddressPlaceholder = '123 Main St, Victoria',
+	messageLabel = 'Message',
+	messagePlaceholder = 'Describe your project...',
+} = Astro.props
+---
+
+<!-- data-* attrs carry server values into the client script without define:vars -->
+<div
+  class="hero-form-overlay"
+  data-hcf-service={service ?? ''}
+  data-hcf-service-category={serviceCategory ?? ''}
+  data-hcf-form-id={formId}
+>
+  {formTitle && <div class="hfo-title">{formTitle}</div>}
+  {formSubtext && <div class="hfo-sub">{formSubtext}</div>}
+  <form id="hero-form" class="hfo-fields" novalidate>
+    <input type="hidden" name="formType" value="request-call" />
+    {service && <input type="hidden" name="Service" value={service} />}
+    <div class="hfo-fg" data-field="name">
+      <FieldLabel htmlFor="hf-name" text={nameLabel} required />
+      <input id="hf-name" name="Name" type="text" placeholder={namePlaceholder} autocomplete="name" />
+    </div>
+    <div class="hfo-fg" data-field="email">
+      <FieldLabel htmlFor="hf-email" text={emailLabel} required />
+      <input id="hf-email" name="Email" type="email" placeholder={emailPlaceholder} autocomplete="email" />
+    </div>
+    <div class="hfo-fg" data-field="phone">
+      <FieldLabel htmlFor="hf-phone" text={phoneLabel} />
+      <input id="hf-phone" name="Phone" type="tel" data-phone-mask placeholder={phonePlaceholder} autocomplete="tel" />
+    </div>
+    <div class="hfo-fg" data-field="propertyAddress">
+      <FieldLabel htmlFor="hf-property-address" text={propertyAddressLabel} />
+      <input
+        id="hf-property-address"
+        name="propertyAddress"
+        type="text"
+        placeholder={propertyAddressPlaceholder}
+        autocomplete="street-address"
+      />
+    </div>
+    <div class="hfo-fg" data-field="message">
+      <FieldLabel htmlFor="hf-message" text={messageLabel} />
+      <textarea
+        id="hf-message"
+        name="message"
+        rows="3"
+        placeholder={messagePlaceholder}
+      ></textarea>
+    </div>
+
+    <PhotoUpload idPrefix="hf" />
+
+    <button type="submit" class="hfo-submit" id="hf-submit">Send Message →</button>
+    <FormPrivacyNote text={formPrivacyNotice} />
+  </form>
+  <div class="hfo-success" id="hf-success" style="display:none;text-align:center;padding:12px 0;color:#c8a96e;font-weight:600;">
+    ✓ Sent! We'll be in touch soon.
+  </div>
+</div>
+
+<script>
+  import {
+    applyFieldErrors,
+    bindFieldValidation,
+    validateEstimateFields,
+    validateOptionalPropertyAddress,
+    validateOptionalMessage,
+  } from '../utils/formValidation'
+  import { initPhoneMasks } from '../utils/phoneMask'
+  import { trackLeadOnce } from '../utils/analytics'
+  import { bindPhotoPickerByPrefix, filesToPhotoAttachments } from '../utils/photoAttachments'
+
+  // Read server-rendered values from the wrapper element
+  const overlay        = document.querySelector<HTMLElement>('.hero-form-overlay[data-hcf-form-id]')
+  const hcfService         = overlay?.dataset.hcfService ?? ''
+  const hcfServiceCategory = overlay?.dataset.hcfServiceCategory ?? ''
+  const hcfFormId          = overlay?.dataset.hcfFormId ?? 'hero-form'
+
+  const heroForm  = document.getElementById('hero-form') as HTMLFormElement | null
+  const hfSubmit  = document.getElementById('hf-submit') as HTMLButtonElement | null
+  const hfSuccess = document.getElementById('hf-success') as HTMLElement | null
+
+  const photos = bindPhotoPickerByPrefix('hf')
+
+  if (heroForm) initPhoneMasks(heroForm)
+
+  bindFieldValidation(
+    document.getElementById('hf-property-address') as HTMLInputElement | null,
+    heroForm?.querySelector('[data-field="propertyAddress"]') as HTMLElement | null,
+    validateOptionalPropertyAddress,
+  )
+  bindFieldValidation(
+    document.getElementById('hf-message') as HTMLTextAreaElement | null,
+    heroForm?.querySelector('[data-field="message"]') as HTMLElement | null,
+    validateOptionalMessage,
+  )
+
+  // ── Form submission ──────────────────────────────────────────────────────
+  heroForm?.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const name            = (document.getElementById('hf-name') as HTMLInputElement)?.value ?? ''
+    const phone           = (document.getElementById('hf-phone') as HTMLInputElement)?.value ?? ''
+    const email           = (document.getElementById('hf-email') as HTMLInputElement)?.value ?? ''
+    const propertyAddress = (document.getElementById('hf-property-address') as HTMLInputElement)?.value ?? ''
+    const message         = (document.getElementById('hf-message') as HTMLTextAreaElement)?.value ?? ''
+
+    const errors = validateEstimateFields({ name, phone, email, propertyAddress })
+    const msgError = validateOptionalMessage(message)
+    if (msgError) errors.message = msgError
+
+    const valid = applyFieldErrors(
+      {
+        name:            heroForm?.querySelector('[data-field="name"]') as HTMLElement,
+        phone:           heroForm?.querySelector('[data-field="phone"]') as HTMLElement,
+        email:           heroForm?.querySelector('[data-field="email"]') as HTMLElement,
+        propertyAddress: heroForm?.querySelector('[data-field="propertyAddress"]') as HTMLElement,
+        message:         heroForm?.querySelector('[data-field="message"]') as HTMLElement,
+      },
+      errors,
+    )
+    if (!valid) return
+
+    if (hfSubmit) { hfSubmit.disabled = true; hfSubmit.textContent = 'Sending…' }
+
+    try {
+      const photoFiles = photos.getFiles()
+      const attachments = photoFiles.length > 0 ? await filesToPhotoAttachments(photoFiles) : []
+
+      const payload: Record<string, unknown> = {
+        formType: 'request-call',
+        Name: name.trim(),
+        'Email Address': email.trim(),
+        Phone: phone.trim(),
+        propertyAddress: propertyAddress.trim(),
+        Message: message.trim(),
+        Timestamp: new Date().toISOString(),
+        photos: attachments,
+      }
+      if (hcfService) payload.Service = hcfService
+
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const data = await res.json()
+      if (data.ok) {
+        heroForm.style.display = 'none'
+        if (hfSuccess) hfSuccess.style.display = 'block'
+        // Fire analytics on service page forms (serviceCategory is non-empty)
+        if (hcfServiceCategory && typeof data.requestId === 'string') {
+          trackLeadOnce({
+            requestId: data.requestId,
+            serviceCategory: hcfServiceCategory,
+            formId: hcfFormId,
+          })
+        }
+      } else {
+        if (hfSubmit) { hfSubmit.disabled = false; hfSubmit.textContent = 'Send Message →' }
+        alert('Something went wrong. Please try again.')
+      }
+    } catch {
+      if (hfSubmit) { hfSubmit.disabled = false; hfSubmit.textContent = 'Send Message →' }
+      alert('Something went wrong. Please try again.')
+    }
+  })
+</script>

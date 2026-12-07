@@ -68,6 +68,7 @@ export default defineType({
       'Write your address, or describe your location',
       'form',
     ),
+    ...labelAndPlaceholder('message', 'Message', 'Message (optional)', 'Describe your issue...', 'form'),
     defineField({
       name: 'backgroundImage',
       title: 'Background image',

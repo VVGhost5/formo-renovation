@@ -23,7 +23,15 @@ export default defineType({
         'We never share your details. By submitting, you agree to our Privacy Policy.',
     }),
     ...labelAndPlaceholder('quickName', 'Name', 'Name', 'Your name', 'quickForm'),
-    ...labelAndPlaceholder('quickContact', 'Phone or email', 'Phone or Email', '+1 (250) 000-0000 or email', 'quickForm'),
+    ...labelAndPlaceholder('quickEmail', 'Email', 'Email', 'mymail@example.com', 'quickForm'),
+    ...labelAndPlaceholder('quickPhone', 'Phone', 'Phone number', '+1 (250) 000-0000', 'quickForm'),
+    ...labelAndPlaceholder(
+      'quickPropertyAddress',
+      'Property address',
+      'Property address',
+      'Write your address, or describe your location',
+      'quickForm',
+    ),
     ...labelAndPlaceholder('quickMessage', 'Message', 'Tell us about your project', 'Describe your project briefly…', 'quickForm'),
     defineField({
       name: 'footerDescription',
@@ -37,7 +45,7 @@ export default defineType({
       title: 'Working hours',
       type: 'string',
       description:
-        'Shown wherever hours appear on the site. e.g. Mon – Sat, 8:00 AM – 6:00 PM',
+        'Shown wherever hours appear on the site. Keep the form “Mon – Sat, 8:00 AM – 6:00 PM” — it also drives the online/offline status in Victoria time.',
       initialValue: 'Mon – Sat, 8:00 AM – 6:00 PM',
     }),
     defineField({name: 'email', title: 'Email', type: 'string'}),
@@ -53,8 +61,19 @@ export default defineType({
       title: 'Notification Email (receives all form submissions)',
       type: 'string',
     }),
-    defineField({name: 'whatsapp', title: 'WhatsApp number', type: 'string'}),
-    defineField({name: 'whatsappNote', title: 'WhatsApp note', type: 'string'}),
+    defineField({
+      name: 'whatsapp',
+      title: 'WhatsApp number',
+      type: 'string',
+      description:
+        'Shown in the contact sidebar under Phone. The link is built from the digits, e.g. +1 (672) 995-8850 opens https://wa.me/16729958850.',
+    }),
+    defineField({
+      name: 'whatsappNote',
+      title: 'WhatsApp note',
+      type: 'string',
+      description: 'Optional line under the WhatsApp number in the contact sidebar.',
+    }),
     defineField({name: 'serviceArea', title: 'Service area', type: 'string'}),
     defineField({name: 'serviceAreaNote', title: 'Service area note', type: 'string'}),
     defineField({name: 'instagramUrl', title: 'Instagram URL', type: 'url'}),

@@ -15,6 +15,7 @@ import {bgStyle} from '../utils/sanity/backgrounds'
 import {buildContactPageJsonLd} from '../utils/structuredData'
 import FormPrivacyNote from '../components/FormPrivacyNote.astro'
 import FieldLabel from '../components/FieldLabel.astro'
+import PhotoUpload from '../components/PhotoUpload.astro'
 
 let page = DEFAULT_CONTACTS_PAGE
 let site = DEFAULT_SITE_SETTINGS
@@ -44,7 +45,7 @@ const waHref = `https://wa.me/${site.whatsapp.replace(/\D/g, '')}`
   description="Get in touch with Formo Renovations. Free on-site consultations across Victoria and Vancouver Island, BC. Call, email, or fill in the form."
   jsonLd={pageJsonLd}
 >
-  <TheNav client:load page="contacts" phone={site.phone} email={site.email} workingHours={site.workingHours} emailNote={site.emailNote} formPrivacyNotice={site.formPrivacyNotice} quickForm={site.quickForm} />
+  <TheNav client:load page="contacts" phone={site.phone} email={site.email} workingHours={site.workingHours} emailNote={site.emailNote} whatsapp={site.whatsapp} whatsappNote={site.whatsappNote} formPrivacyNotice={site.formPrivacyNotice} quickForm={site.quickForm} />
 
   <!-- ══ HERO ══ -->
   <section id="hero" class="hero contact-page-hero">
@@ -146,6 +147,10 @@ const waHref = `https://wa.me/${site.whatsapp.replace(/\D/g, '')}`
             <FieldLabel htmlFor="f-location" text={page.locationLabel} />
             <input type="text" id="f-location" placeholder={page.locationPlaceholder} />
           </div>
+          <div class="fg" data-field="propertyAddress">
+            <FieldLabel htmlFor="f-property-address" text={page.propertyAddressLabel} />
+            <input type="text" id="f-property-address" placeholder={page.propertyAddressPlaceholder} autocomplete="street-address" />
+          </div>
           <div class="fg">
             <label>{page.servicesLabel}</label>
             <ul class="service-checks" id="service-checks">
@@ -175,6 +180,7 @@ const waHref = `https://wa.me/${site.whatsapp.replace(/\D/g, '')}`
             <FieldLabel htmlFor="f-message" text={page.messageLabel} />
             <textarea id="f-message" placeholder={page.messagePlaceholder}></textarea>
           </div>
+          <PhotoUpload idPrefix="f" />
           <div class="fg">
             <FieldLabel htmlFor="f-source" text={page.sourceLabel} />
             <select id="f-source">
@@ -285,14 +291,27 @@ const waHref = `https://wa.me/${site.whatsapp.replace(/\D/g, '')}`
 
 <script>
   import { leadTrackingForPage, trackLeadOnce } from '../utils/analytics'
-  import { applyFieldErrors, bindOptionalMessageField, validateContactFields } from '../utils/formValidation'
+  import {
+    applyFieldErrors,
+    bindFieldValidation,
+    bindOptionalMessageField,
+    validateContactFields,
+    validateOptionalPropertyAddress,
+  } from '../utils/formValidation'
   import { initPhoneMasks } from '../utils/phoneMask'
+  import { bindPhotoPickerByPrefix, filesToPhotoAttachments } from '../utils/photoAttachments'
 
   const mainForm = document.getElementById('main-form') as HTMLElement | null
+  const photos = bindPhotoPickerByPrefix('f')
   if (mainForm) initPhoneMasks(mainForm)
   bindOptionalMessageField(
     document.getElementById('f-message') as HTMLTextAreaElement | null,
     mainForm?.querySelector('[data-field="message"]') as HTMLElement | null,
+  )
+  bindFieldValidation(
+    document.getElementById('f-property-address') as HTMLInputElement | null,
+    mainForm?.querySelector('[data-field="propertyAddress"]') as HTMLElement | null,
+    validateOptionalPropertyAddress,
   )
 
   // Service checkboxes — sync the visual state from the input.
@@ -330,14 +349,16 @@ const waHref = `https://wa.me/${site.whatsapp.replace(/\D/g, '')}`
     const email = (document.getElementById('f-email') as HTMLInputElement)?.value ?? '';
     const phone = (document.getElementById('f-phone') as HTMLInputElement)?.value ?? '';
     const message = (document.getElementById('f-message') as HTMLTextAreaElement)?.value ?? '';
+    const propertyAddress = (document.getElementById('f-property-address') as HTMLInputElement)?.value ?? '';
 
-    const errors = validateContactFields({ firstName, email, phone, message });
+    const errors = validateContactFields({ firstName, email, phone, message, propertyAddress });
     const valid = applyFieldErrors(
       {
         firstName: mainForm?.querySelector('[data-field="firstName"]') as HTMLElement,
         email: mainForm?.querySelector('[data-field="email"]') as HTMLElement,
         phone: mainForm?.querySelector('[data-field="phone"]') as HTMLElement,
         message: mainForm?.querySelector('[data-field="message"]') as HTMLElement,
+        propertyAddress: mainForm?.querySelector('[data-field="propertyAddress"]') as HTMLElement,
       },
       errors,
     );
@@ -355,6 +376,8 @@ const waHref = `https://wa.me/${site.whatsapp.replace(/\D/g, '')}`
     if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
 
     try {
+      const photoFiles = photos.getFiles();
+      const attachments = photoFiles.length > 0 ? await filesToPhotoAttachments(photoFiles) : [];
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -364,12 +387,14 @@ const waHref = `https://wa.me/${site.whatsapp.replace(/\D/g, '')}`
           Email: email.trim(),
           Phone: phone.trim(),
           Location: location,
+          propertyAddress: propertyAddress.trim(),
           Services: checkedServices,
           Budget: budget,
           'Start Date': startDate,
           Message: message.trim(),
           'How Did You Hear': source,
           Timestamp: new Date().toISOString(),
+          photos: attachments,
         }),
       });
       const data = await res.json();

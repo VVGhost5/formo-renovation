@@ -118,6 +118,7 @@ export function validateContactFields(values: {
   email: string
   phone: string
   message: string
+  propertyAddress?: string
 }): FieldErrors {
   const errors: FieldErrors = {}
 
@@ -132,24 +133,34 @@ export function validateContactFields(values: {
   const messageError = validateOptionalMessage(values.message)
   if (messageError) errors.message = messageError
 
+  const addressError = validateOptionalPropertyAddress(values.propertyAddress ?? '')
+  if (addressError) errors.propertyAddress = addressError
+
   return errors
 }
 
 export function validateQuickContactFields(values: {
   name: string
-  contact: string
+  email: string
+  phone: string
   message: string
+  propertyAddress?: string
 }): FieldErrors {
   const errors: FieldErrors = {}
 
   if (!isRequired(values.name)) errors.name = MESSAGES.name
-  if (!isRequired(values.contact)) {
-    errors.contact = MESSAGES.required
-  } else if (!isValidPhoneOrEmail(values.contact)) {
-    errors.contact = MESSAGES.phoneOrEmail
-  }
+
+  const emailError = validateEmailField(values.email)
+  if (emailError) errors.email = emailError
+
+  const phoneError = validatePhoneField(values.phone)
+  if (phoneError) errors.phone = phoneError
+
   const messageError = validateOptionalMessage(values.message)
   if (messageError) errors.message = messageError
+
+  const addressError = validateOptionalPropertyAddress(values.propertyAddress ?? '')
+  if (addressError) errors.propertyAddress = addressError
 
   return errors
 }

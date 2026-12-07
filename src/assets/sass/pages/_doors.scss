@@ -14,6 +14,8 @@
   h2 { font-size: clamp(2.4rem, 4.6vw, 4.3rem); }
   h3 { font-weight: 500; letter-spacing: -0.025em; }
   p { margin: 0; }
+
+  .hero-desc { margin-bottom: 40px; }
   img { display: block; width: 100%; object-fit: cover; }
 
   .doors-line { display: block; }
@@ -26,14 +28,15 @@
 
 .doors-section { padding-block: 104px; }
 
-.doors-eyebrow {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--doors-mocha);
-  margin-bottom: 18px;
-}
-
 .doors-em { color: var(--doors-mocha); }
+
+// services-eyebrow is white-on-glass, built for dark backgrounds.
+// On the sand sections, keep that pill and invert the glass so the label stays readable.
+.doors-page :is(.section, .doors-install, .doors-repairs, .doors-process) .services-eyebrow {
+  color: var(--text-dark);
+  background: rgba(28, 20, 13, 0.06);
+  border-color: rgba(28, 20, 13, 0.16);
+}
 
 .doors-text-link {
   display: inline-flex;
@@ -47,7 +50,7 @@
   &:hover { color: #5c4b3e; }
 }
 
-.doors-page :is(.btn-dark, .btn-outline, .btn-outline-light) > span[aria-hidden='true'] {
+.doors-page :is(.btn-dark, .btn-outline, .btn-outline-light, .section .button) > span[aria-hidden='true'] {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   font-size: 1.1rem;
   line-height: 1;
@@ -127,59 +130,183 @@
   }
 }
 
-.doors-strip > .doors-wrap {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  padding-block: 30px;
-  border-bottom: 1px solid var(--doors-line);
-  font-size: 0.875rem;
-  color: var(--doors-mocha);
-}
+.doors-page > .section {
+  padding-block: 88px 96px;
+  scroll-margin-top: 72px;
 
-.doors-strip-divider { color: #a38d7a; }
-.doors-strip-location { margin-left: auto; font-size: 0.8125rem; }
-
-.doors-intro {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 110px;
-  align-items: center;
-
-  > * { min-width: 0; }
-}
-
-.doors-intro-copy {
-  h2 { max-width: 530px; }
-
-  > p:not(.doors-eyebrow) {
-    max-width: 435px;
-    color: var(--doors-muted);
-    margin-top: 28px;
-    line-height: 1.8;
+  > .container {
+    width: min(1240px, calc(100% - (var(--px) * 2)));
   }
 
-  > .doors-text-link { margin-top: 24px; }
+  h2 { margin-bottom: 36px; }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .item {
+    display: flex;
+    min-width: 0;
+  }
+
+  .card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: 32px 28px 28px;
+    border-radius: 24px;
+    background: var(--doors-card);
+    border: 1px solid rgba(28, 20, 13, 0.03);
+    transition: background 0.2s, transform 0.2s;
+
+    &:hover {
+      background: #faf7f4;
+      transform: translateY(-3px);
+    }
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    min-width: 0;
+    font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  p {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--doors-muted);
+    margin-bottom: 28px;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+    margin-top: auto;
+    min-height: 46px;
+    padding: 12px 18px;
+    border-radius: var(--r-pill);
+    border: 1px solid #1c140d38;
+    background: transparent;
+    color: var(--doors-ink);
+    font-family: var(--font);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+
+    &:hover {
+      background: var(--cta-btn);
+      color: #fff;
+      border-color: var(--cta-btn);
+    }
+  }
 }
 
-.doors-availability {
+.doors-services-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(28, 20, 13, 0.07);
+  color: var(--doors-ink);
+  font-size: 1.05rem;
+}
+
+.doors-page :is(#services, #commercial, #repairs) {
+  scroll-margin-top: 72px;
+}
+
+.doors-page .doors-intro {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-height: 420px;
   display: flex;
-  flex-direction: column;
-  margin-top: 42px;
-  padding-top: 26px;
-  border-top: 1px solid var(--doors-line);
-  max-width: 435px;
-  gap: 5px;
+  align-items: flex-end;
+  background: #120e0b;
 }
 
-.doors-hours-note {
-  font-size: 0.875rem;
-  color: var(--doors-muted);
+.doors-intro-bg {
+  position: absolute;
+  inset: 0;
+  background-color: #120e0b;
+  background-size: cover;
+  background-position: center 45%;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      rgba(14, 10, 6, 0.82) 0%,
+      rgba(14, 10, 6, 0.54) 44%,
+      rgba(14, 10, 6, 0.18) 100%
+    );
+  }
 }
 
-.doors-availability-label {
-  font-size: 0.8125rem;
-  color: var(--doors-mocha);
+.doors-page .doors-intro .container {
+  position: relative;
+  z-index: 1;
+}
+
+.doors-page .doors-intro-copy {
+  position: relative;
+  z-index: 2;
+  padding: 60px var(--px) 56px;
+  max-width: 640px;
+}
+
+.doors-page .doors-intro-title {
+  font-family: var(--font);
+  font-size: clamp(32px, 3.4vw, 54px);
+  font-weight: 700;
+  line-height: 1.07;
+  letter-spacing: -0.025em;
+  color: #fff;
+  margin: 0 0 18px;
+  max-width: none;
+  overflow-wrap: normal;
+
+  em {
+    font-style: italic;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.52);
+    display: block;
+  }
+}
+
+.doors-page .doors-intro-desc {
+  font-size: 1rem;
+  line-height: 1.72;
+  color: rgba(255, 255, 255, 0.6);
+  max-width: 480px;
+  margin: 0 0 32px;
 }
 
 .doors-estimate {
@@ -315,87 +442,23 @@
 
 .doors-section-top {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 50px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
   margin-bottom: 40px;
 
   > p {
     font-size: 1rem;
     line-height: 1.7;
     color: var(--doors-muted);
-    padding-bottom: 5px;
+    max-width: 640px;
+    margin: 0;
   }
-}
-
-.doors-catalog-nav {
-  position: static;
-  top: auto;
-  left: auto;
-  right: auto;
-  z-index: auto;
-  height: auto;
-  background: transparent;
-  padding: 0;
-  justify-content: flex-start;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: -10px 0 28px;
-
-  a {
-    display: inline-flex;
-    align-items: center;
-    gap: 16px;
-    padding: 10px 18px;
-    border: 1px solid var(--doors-line);
-    border-radius: 999px;
-    font-size: 0.8125rem;
-    min-height: 44px;
-
-    &:hover { background: var(--doors-card); }
-  }
-
-  span { font-size: 0.75rem; color: var(--doors-mocha); }
 }
 
 .doors-card-figure,
-.doors-wide-photo,
 .doors-commercial-intro figure {
   margin: 0;
-}
-
-.doors-wide-photo {
-  height: 420px;
-  border-radius: 28px;
-  overflow: hidden;
-  position: relative;
-  margin-bottom: 24px;
-  background: var(--doors-sand);
-
-  img { height: 100%; object-position: 50% 52%; }
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(28, 20, 13, 0.52), transparent 75%);
-    pointer-events: none;
-  }
-}
-
-.doors-photo-caption {
-  position: absolute;
-  left: 40px;
-  right: 40px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 1;
-  font-size: clamp(2.5rem, 4vw, 3.7rem);
-  letter-spacing: -0.05em;
-  line-height: 1.06;
-  font-weight: 500;
-  color: #fff;
 }
 
 .doors-page #services.doors-install {
@@ -494,8 +557,6 @@
 
   > * { min-width: 0; }
 
-  .doors-eyebrow { color: var(--doors-bg); }
-
   h2 { font-size: clamp(2.5rem, 3.8vw, 3.8rem); }
   h2 span { color: #d8cbbf; }
 
@@ -533,10 +594,7 @@
 
   h2 { font-size: clamp(2.5rem, 4vw, 3.8rem); }
 
-  .doors-eyebrow,
-  .doors-section-top > p {
-    color: #3f332c;
-  }
+  .doors-section-top > p { color: #3f332c; }
 }
 
 .doors-repair-grid {
@@ -559,7 +617,6 @@
   justify-content: space-between;
   gap: 30px;
 
-  .doors-eyebrow { font-size: 0.8125rem; margin-bottom: 9px; color: #3f332c; }
   h3 { font-size: 1.1rem; line-height: 1.5; margin-bottom: 6px; }
   p:not(.doors-eyebrow) { font-size: 0.875rem; color: #3f332c; }
   .btn-dark { flex: none; }
@@ -619,7 +676,6 @@
 }
 
 @media (max-width: 1100px) {
-  .doors-intro { gap: 60px; }
   .doors-commercial-intro { padding: 34px; gap: 34px; }
   .doors-commercial-intro figure { height: 405px; }
   .doors-repair-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -638,17 +694,14 @@
   .doors-hero-subtitle { font-size: 1.125rem; }
   .doors-hero-visual { margin-top: 40px; height: 360px; border-radius: 26px; }
   .doors-hero-visual figcaption { font-size: 1.2rem; left: 28px; bottom: 40px; }
-  .doors-strip-location { display: none; }
-  .doors-strip > .doors-wrap { justify-content: center; padding-block: 25px; }
-  .doors-intro { gap: 40px; }
-  .doors-intro-copy h2 { font-size: 2.7rem; }
-  .doors-availability { margin-top: 30px; }
+  .doors-page > .section { padding-block: 64px 72px; }
+  .doors-page > .section .list { grid-template-columns: 1fr; }
+  .doors-page .doors-intro { min-height: 320px; }
+  .doors-page .doors-intro-copy { padding: 44px var(--px) 40px; }
   .doors-estimate { padding: 28px 24px; }
   .doors-estimate > h2 { font-size: 2rem; }
   .doors-field-pair { grid-template-columns: 1fr; gap: 0; }
   .doors-page #services.doors-install { padding: 28px 0 72px; }
-  .doors-section-top { gap: 30px; }
-  .doors-wide-photo { height: 340px; }
   .doors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .doors-commercial-intro { grid-template-columns: 1fr; padding: 32px; gap: 30px; }
   .doors-commercial-intro h2 { font-size: 3rem; }
@@ -660,8 +713,6 @@
   .doors-commercial-grid .doors-card h3 { font-size: 1.25rem; }
   .doors-commercial-grid .doors-quote { max-width: none; }
   .doors-repairs { padding: 38px 28px; }
-  .doors-repairs .doors-section-top { display: block; }
-  .doors-repairs .doors-section-top > p { margin-top: 25px; }
   .doors-emergency { flex-direction: column; align-items: flex-start; gap: 20px; }
   .doors-process-grid { gap: 26px; }
   .doors-proof { grid-template-columns: 1fr 1fr; gap: 30px; }
@@ -674,19 +725,19 @@
   .doors-hero-actions { gap: 24px; margin-top: 25px; }
   .doors-hero-visual { height: 300px; margin-top: 35px; border-radius: 22px; }
   .doors-hero-visual figcaption { left: 22px; right: 22px; bottom: 44px; font-size: 1.05rem; }
-  .doors-strip > .doors-wrap { gap: 20px; font-size: 0.8125rem; padding-block: 23px; flex-wrap: wrap; }
+  .doors-page > .section { padding-block: 52px 58px; }
+  .doors-page > .section .card { padding: 26px 22px 22px; border-radius: 22px; }
   .doors-section { padding-block: 58px; }
-  .doors-intro { grid-template-columns: 1fr; gap: 34px; }
-  .doors-intro-copy h2,
   .doors-page h2 { font-size: 2.7rem; }
-  .doors-intro-copy > p:not(.doors-eyebrow) { max-width: 100%; }
+  .doors-page .doors-intro { min-height: 260px; }
+  .doors-page .doors-intro-copy { padding: 36px var(--px) 32px; }
+  .doors-page .doors-intro-title { font-size: clamp(26px, 7vw, 36px); }
+  .doors-page .doors-intro-desc { max-width: 100%; }
   .doors-estimate { padding: 28px 24px; border-radius: 24px; scroll-margin-top: 20px; }
   .doors-estimate > h2 { font-size: 2rem; }
   .doors-page #services.doors-install { padding: 5px 0 58px; }
-  .doors-section-top { display: block; margin-bottom: 28px; }
-  .doors-section-top > p { margin-top: 23px; }
-  .doors-wide-photo { height: 290px; border-radius: 22px; }
-  .doors-photo-caption { font-size: 2.4rem; left: 26px; right: 26px; }
+  .doors-section-top { margin-bottom: 28px; }
+  .doors-section-top > p { max-width: 100%; }
   .doors-grid,
   .doors-commercial-grid,
   .doors-repair-grid { grid-template-columns: 1fr; }
@@ -717,5 +768,6 @@
   .doors-page *,
   .doors-page *::before,
   .doors-page *::after { transition: none !important; }
-  .doors-card:hover { transform: none; }
+  .doors-card:hover,
+  .doors-page > .section .card:hover { transform: none; }
 }

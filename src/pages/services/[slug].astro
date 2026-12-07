@@ -5,6 +5,7 @@ import PortfolioWorks from '../../components/vue/PortfolioWorks.vue'
 import SectionContact from '../../components/SectionContact.astro'
 import TheFooter from '../../components/TheFooter.astro'
 import BreadcrumbNav from '../../components/BreadcrumbNav.astro'
+import HeroContactForm from '../../components/HeroContactForm.astro'
 import {
 	getServiceByPageSlug,
 	getAllServicePages,
@@ -98,6 +99,11 @@ const crumbs = [
 	{label: 'Services', href: '/services/'},
 	{label: crumbLabel},
 ]
+const serviceInterest = serviceInterestForPage({
+	pageSlug: service.pageSlug,
+	quickName: service.quickName,
+	stripName: service.stripName,
+})
 
 let pageJsonLd: object = buildServiceJsonLd({
 	serviceType: service.quickName || service.eyebrow || service.title,
@@ -115,7 +121,7 @@ if (service.seo.jsonLd) {
   description={service.seo.description}
   jsonLd={pageJsonLd}
 >
-  <TheNav client:load page="services" phone={site.phone} email={site.email} workingHours={site.workingHours} emailNote={site.emailNote} formPrivacyNotice={site.formPrivacyNotice} quickForm={site.quickForm} />
+  <TheNav client:load page="services" phone={site.phone} email={site.email} workingHours={site.workingHours} emailNote={site.emailNote} whatsapp={site.whatsapp} whatsappNote={site.whatsappNote} formPrivacyNotice={site.formPrivacyNotice} quickForm={site.quickForm} />
 
   {showHero ? (
   <section id="hero" class="hero svc-page-hero">
@@ -144,6 +150,14 @@ if (service.seo.jsonLd) {
             <a href={heroSecondaryCtaLink} class="btn-outline">{heroSecondaryCtaLabel}</a>
           )}
         </div>
+      </div>
+      <div class="hero-right">
+        <HeroContactForm
+          service={serviceInterest}
+          serviceCategory={service.pageSlug}
+          formId={`hero-svc-${service.pageSlug}`}
+          formPrivacyNotice={site.formPrivacyNotice}
+        />
       </div>
     </div>
     </div>
@@ -296,11 +310,7 @@ if (service.seo.jsonLd) {
   <SectionContact
     content={contact}
     site={site}
-    serviceInterest={serviceInterestForPage({
-      pageSlug: service.pageSlug,
-      quickName: service.quickName,
-      stripName: service.stripName,
-    })}
+    serviceInterest={serviceInterest}
     leadPage={`services-${service.pageSlug}`}
   />
   <TheFooter site={site} />

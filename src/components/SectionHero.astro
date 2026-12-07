@@ -1,8 +1,7 @@
 ---
 import type {HeroContent} from '../utils/sanity'
 import {bgStyle} from '../utils/sanity/backgrounds'
-import FormPrivacyNote from './FormPrivacyNote.astro'
-import FieldLabel from './FieldLabel.astro'
+import HeroContactForm from './HeroContactForm.astro'
 import {DEFAULT_FORM_PRIVACY_NOTICE} from '../utils/formPrivacyNotice'
 
 interface Props {
@@ -52,110 +51,21 @@ const bgStyleAttr = bgStyle(hero.backgroundImageUrl)
   </div>
 
   <div class="hero-right">
-    <div class="hero-form-overlay">
-      {hero.formTitle && <div class="hfo-title">{hero.formTitle}</div>}
-      {hero.formSubtext && <div class="hfo-sub">{hero.formSubtext}</div>}
-      <form id="hero-form" class="hfo-fields" novalidate>
-        <input type="hidden" name="formType" value="request-call" />
-        <div class="hfo-fg" data-field="name">
-          <FieldLabel htmlFor="hf-name" text={hero.nameLabel} required />
-          <input id="hf-name" name="Name" type="text" placeholder={hero.namePlaceholder} autocomplete="name" />
-        </div>
-        <div class="hfo-fg" data-field="email">
-          <FieldLabel htmlFor="hf-email" text={hero.emailLabel} required />
-          <input id="hf-email" name="Email" type="email" placeholder={hero.emailPlaceholder} autocomplete="email" />
-        </div>
-        <div class="hfo-fg" data-field="phone">
-          <FieldLabel htmlFor="hf-phone" text={hero.phoneLabel} />
-          <input id="hf-phone" name="Phone" type="tel" data-phone-mask placeholder={hero.phonePlaceholder} autocomplete="tel" />
-        </div>
-        <div class="hfo-fg" data-field="propertyAddress">
-          <FieldLabel htmlFor="hf-property-address" text={hero.propertyAddressLabel} />
-          <textarea
-            id="hf-property-address"
-            name="propertyAddress"
-            rows="3"
-            placeholder={hero.propertyAddressPlaceholder}
-            autocomplete="street-address"
-          ></textarea>
-        </div>
-        <button type="submit" class="hfo-submit" id="hf-submit">Send Message →</button>
-        <FormPrivacyNote text={formPrivacyNotice} />
-      </form>
-      <div class="hfo-success" id="hf-success" style="display:none;text-align:center;padding:12px 0;color:#c8a96e;font-weight:600;">
-        ✓ Sent! We'll be in touch soon.
-      </div>
-      {hero.formNote && <div class="hfo-note">{hero.formNote}</div>}
-    </div>
+    <HeroContactForm
+      formTitle={hero.formTitle}
+      formSubtext={hero.formSubtext}
+      formPrivacyNotice={formPrivacyNotice}
+      nameLabel={hero.nameLabel}
+      namePlaceholder={hero.namePlaceholder}
+      emailLabel={hero.emailLabel}
+      emailPlaceholder={hero.emailPlaceholder}
+      phoneLabel={hero.phoneLabel}
+      phonePlaceholder={hero.phonePlaceholder}
+      propertyAddressLabel={hero.propertyAddressLabel}
+      propertyAddressPlaceholder={hero.propertyAddressPlaceholder}
+      messageLabel={hero.messageLabel}
+      messagePlaceholder={hero.messagePlaceholder}
+    />
   </div>
   </div>
 </section>
-
-<script>
-  import {
-    applyFieldErrors,
-    bindFieldValidation,
-    validateEstimateFields,
-    validateOptionalPropertyAddress,
-  } from '../utils/formValidation'
-  import { initPhoneMasks } from '../utils/phoneMask'
-
-  const heroForm = document.getElementById('hero-form') as HTMLFormElement | null
-  const hfSubmit = document.getElementById('hf-submit') as HTMLButtonElement | null
-  const hfSuccess = document.getElementById('hf-success') as HTMLElement | null
-
-  if (heroForm) initPhoneMasks(heroForm)
-  bindFieldValidation(
-    document.getElementById('hf-property-address') as HTMLTextAreaElement | null,
-    heroForm?.querySelector('[data-field="propertyAddress"]') as HTMLElement | null,
-    validateOptionalPropertyAddress,
-  )
-
-  heroForm?.addEventListener('submit', async (e) => {
-    e.preventDefault()
-    const name = (document.getElementById('hf-name') as HTMLInputElement)?.value ?? ''
-    const phone = (document.getElementById('hf-phone') as HTMLInputElement)?.value ?? ''
-    const email = (document.getElementById('hf-email') as HTMLInputElement)?.value ?? ''
-    const propertyAddress = (document.getElementById('hf-property-address') as HTMLTextAreaElement)?.value ?? ''
-
-    const errors = validateEstimateFields({ name, phone, email, propertyAddress })
-    const valid = applyFieldErrors(
-      {
-        name: heroForm?.querySelector('[data-field="name"]') as HTMLElement,
-        phone: heroForm?.querySelector('[data-field="phone"]') as HTMLElement,
-        email: heroForm?.querySelector('[data-field="email"]') as HTMLElement,
-        propertyAddress: heroForm?.querySelector('[data-field="propertyAddress"]') as HTMLElement,
-      },
-      errors,
-    )
-    if (!valid) return
-
-    if (hfSubmit) { hfSubmit.disabled = true; hfSubmit.textContent = 'Sending…' }
-
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          formType: 'request-call',
-          Name: name.trim(),
-          'Email Address': email.trim(),
-          Phone: phone.trim(),
-          propertyAddress: propertyAddress.trim(),
-          Timestamp: new Date().toISOString(),
-        }),
-      })
-      const data = await res.json()
-      if (data.ok) {
-        heroForm.style.display = 'none'
-        if (hfSuccess) hfSuccess.style.display = 'block'
-      } else {
-        if (hfSubmit) { hfSubmit.disabled = false; hfSubmit.textContent = 'Send Message →' }
-        alert('Something went wrong. Please try again.')
-      }
-    } catch {
-      if (hfSubmit) { hfSubmit.disabled = false; hfSubmit.textContent = 'Send Message →' }
-      alert('Something went wrong. Please try again.')
-    }
-  })
-</script>

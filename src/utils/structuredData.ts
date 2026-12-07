@@ -15,8 +15,6 @@ export type OrganizationJsonLd = {
 	description: string
 	telephone: string
 	email: string
-	address: Record<string, unknown>
-	geo: Record<string, unknown>
 	areaServed: Record<string, unknown>[]
 	openingHoursSpecification: Record<string, unknown>[]
 	priceRange: string
@@ -24,6 +22,48 @@ export type OrganizationJsonLd = {
 	contactPoint: Record<string, unknown>
 	sameAs?: string[]
 	aggregateRating?: Record<string, unknown>
+}
+
+/**
+ * Service area only. Formo has no public office, so the business entity
+ * has no PostalAddress and no premises coordinates — only areaServed.
+ */
+const AREA_SERVED = [
+	{
+		'@type': 'City',
+		name: 'Victoria',
+		sameAs: 'https://en.wikipedia.org/wiki/Victoria,_British_Columbia',
+	},
+	{
+		'@type': 'AdministrativeArea',
+		name: 'Vancouver Island',
+	},
+]
+
+function isSchemaType(value: unknown, type: string): boolean {
+	return Boolean(value && typeof value === 'object' && (value as Record<string, unknown>)['@type'] === type)
+}
+
+/**
+ * Remove a public premises from JSON-LD before it is rendered.
+ * Covers generated schema and the homepage JSON-LD stored in Sanity,
+ * which overrides the generator and previously included a street address.
+ */
+export function stripPremisesFromJsonLd<T>(data: T): T {
+	return stripPremises(data) as T
+}
+
+function stripPremises(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(stripPremises)
+	if (!value || typeof value !== 'object') return value
+	const out: Record<string, unknown> = {}
+	for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+		if (key === 'streetAddress' || key === 'postalCode') continue
+		if (key === 'address' && isSchemaType(child, 'PostalAddress')) continue
+		if (key === 'geo' && isSchemaType(child, 'GeoCoordinates')) continue
+		out[key] = stripPremises(child)
+	}
+	return out
 }
 
 /** Canonical GeneralContractor entity — defined fully on the homepage, referenced by @id elsewhere. */
@@ -57,30 +97,7 @@ export function buildOrganizationJsonLd(opts?: {
 		description,
 		telephone,
 		email,
-		address: {
-			'@type': 'PostalAddress',
-			streetAddress: '350 Douglas St',
-			addressLocality: 'Victoria',
-			addressRegion: 'BC',
-			postalCode: 'V8V 2P5',
-			addressCountry: 'CA',
-		},
-		geo: {
-			'@type': 'GeoCoordinates',
-			latitude: 48.4149,
-			longitude: -123.3668,
-		},
-		areaServed: [
-			{
-				'@type': 'City',
-				name: 'Victoria',
-				sameAs: 'https://en.wikipedia.org/wiki/Victoria,_British_Columbia',
-			},
-			{
-				'@type': 'AdministrativeArea',
-				name: 'Vancouver Island',
-			},
-		],
+		areaServed: AREA_SERVED,
 		openingHoursSpecification: [
 			{
 				'@type': 'OpeningHoursSpecification',
@@ -376,14 +393,7 @@ export function buildContactPageJsonLd(opts?: { telephone?: string; email?: stri
 			name: BRAND_NAME,
 			telephone,
 			email,
-			address: {
-				'@type': 'PostalAddress',
-				streetAddress: '350 Douglas St',
-				addressLocality: 'Victoria',
-				addressRegion: 'BC',
-				postalCode: 'V8V 2P5',
-				addressCountry: 'CA',
-			},
+			areaServed: AREA_SERVED,
 		},
 		breadcrumb: breadcrumb([{ name: 'Contact', item: `${SITE_URL}/contacts/` }]),
 	}

@@ -23,6 +23,8 @@ export type HeroContent = {
 	emailPlaceholder: string
 	propertyAddressLabel: string
 	propertyAddressPlaceholder: string
+	messageLabel: string
+	messagePlaceholder: string
 	backgroundImageUrl: string
 	backgroundImageAlt: string | null
 }
@@ -38,8 +40,12 @@ export type TestimonialSlide = {
 export type QuickFormCopy = {
 	nameLabel: string
 	namePlaceholder: string
-	contactLabel: string
-	contactPlaceholder: string
+	emailLabel: string
+	emailPlaceholder: string
+	phoneLabel: string
+	phonePlaceholder: string
+	propertyAddressLabel: string
+	propertyAddressPlaceholder: string
 	messageLabel: string
 	messagePlaceholder: string
 }
@@ -193,6 +199,8 @@ export type HomeContactContent = {
 	emailPlaceholder: string
 	phoneLabel: string
 	phonePlaceholder: string
+	propertyAddressLabel: string
+	propertyAddressPlaceholder: string
 	serviceLabel: string
 	servicePlaceholder: string
 	messageLabel: string
@@ -467,6 +475,8 @@ export type ContactsPageContent = {
 	phonePlaceholder: string
 	locationLabel: string
 	locationPlaceholder: string
+	propertyAddressLabel: string
+	propertyAddressPlaceholder: string
 	servicesLabel: string
 	budgetLabel: string
 	startDateLabel: string
@@ -503,8 +513,6 @@ export type DoorsPageContent = {
 	heroSecondaryCtaLabel: string
 	heroImageAlt: string
 	heroCaption: string
-	stripItems: string[]
-	stripLocation: string
 	introEyebrow: string
 	introTitleBefore: string
 	introTitleEmphasis: string

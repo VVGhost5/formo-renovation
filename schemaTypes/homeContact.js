@@ -24,6 +24,13 @@ export default defineType({
     ...labelAndPlaceholder('lastName', 'Last name', 'Last Name', 'Smith', 'form'),
     ...labelAndPlaceholder('email', 'Email', 'Email', 'mymail@example.com', 'form'),
     ...labelAndPlaceholder('phone', 'Phone', 'Phone number', '+1 (250) 000-0000', 'form'),
+    ...labelAndPlaceholder(
+      'propertyAddress',
+      'Property address',
+      'Property address',
+      'Write your address, or describe your location',
+      'form',
+    ),
     ...labelAndPlaceholder('service', 'Service', 'Service Interested In', 'Select a service…', 'form'),
     ...labelAndPlaceholder(
       'message',

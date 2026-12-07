@@ -6,7 +6,6 @@ import { createClient } from '@sanity/client'
 import {
   isRequired,
   isValidEmail,
-  isValidPhoneOrEmail,
   validateOptionalMessage,
   validateOptionalPropertyAddress,
   validatePhoneField,
@@ -132,7 +131,6 @@ function validateSubmission(formType: string, fields: Record<string, string>): s
   const email = fields.Email ?? fields['Email Address'] ?? ''
   const phone = fields.Phone ?? ''
   const message = fields.Message ?? ''
-  const contact = fields['Phone or Email'] ?? ''
 
   const messageError = validateOptionalMessage(message)
   if (messageError) return messageError
@@ -167,7 +165,9 @@ function validateSubmission(formType: string, fields: Record<string, string>): s
 
   if (formType === 'request-message-response') {
     if (!isRequired(name)) return 'Name is required'
-    if (!isRequired(contact) || !isValidPhoneOrEmail(contact)) return 'Valid phone or email is required'
+    if (!isRequired(email) || !isValidEmail(email)) return 'Valid email is required'
+    const phoneError = validatePhoneField(phone)
+    if (phoneError) return phoneError
     return null
   }
 
@@ -191,6 +191,23 @@ async function getNotificationEmail(): Promise<string> {
   }
 }
 
+type PhotoAttachment = { content: string; name: string }
+
+function validatePhotos(raw: unknown): PhotoAttachment[] | string {
+  if (raw === undefined || raw === null) return []
+  if (!Array.isArray(raw)) return 'Photos must be an array'
+  if (raw.length > 5) return 'Too many photos (max 5)'
+  for (const item of raw) {
+    if (typeof item !== 'object' || item === null) return 'Invalid photo entry'
+    const { content, name } = item as Record<string, unknown>
+    if (typeof content !== 'string' || !content) return 'Each photo must have a base64 content string'
+    if (typeof name !== 'string' || !name) return 'Each photo must have a name'
+    // Rough size check: Base64 ~= 4/3 of original; 5 MB → ~6.9 MB Base64 ≈ 7_300_000 chars
+    if (content.length > 7_400_000) return `Photo "${name}" is too large (max 5 MB)`
+  }
+  return raw as PhotoAttachment[]
+}
+
 export const POST: APIRoute = async ({ request, locals }) => {
   // Helper: report to Sentry and mark locals so the middleware safety net
   // does not double-report the same error.
@@ -199,7 +216,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     reportHttpError(ctx)
   }
 
-  let body: Record<string, string>
+  let body: Record<string, unknown>
   try {
     body = await request.json()
   } catch {
@@ -210,7 +227,21 @@ export const POST: APIRoute = async ({ request, locals }) => {
     })
   }
 
-  const { formType, ...clientFields } = body
+  // Extract photos before the string-fields loop
+  const photosRaw = body.photos
+  delete body.photos
+
+  const photosResult = validatePhotos(photosRaw)
+  if (typeof photosResult === 'string') {
+    report({ status: 400, stage: 'validation', reason: photosResult })
+    return new Response(JSON.stringify({ ok: false, error: photosResult }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+  const photos: PhotoAttachment[] = photosResult
+
+  const { formType, ...clientFields } = body as Record<string, string>
   delete clientFields.Timestamp
   delete clientFields.timestamp
   const rawFields = Object.fromEntries(
@@ -300,6 +331,20 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const html = buildEmailHtml(fields, requestId, formType)
 
   try {
+    const brevoPayload: Record<string, unknown> = {
+      sender: { name: 'Formo Renovations', email: senderEmail },
+      to: [{ email: notificationEmail }],
+      subject: `[${requestId}] New Inquiry — ${label}`,
+      htmlContent: html,
+    }
+
+    if (photos.length > 0) {
+      brevoPayload.attachment = photos.map((p) => ({
+        content: p.content,
+        name: p.name,
+      }))
+    }
+
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: {
@@ -307,12 +352,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: JSON.stringify({
-        sender: { name: 'Formo Renovations', email: senderEmail },
-        to: [{ email: notificationEmail }],
-        subject: `[${requestId}] New Inquiry — ${label}`,
-        htmlContent: html,
-      }),
+      body: JSON.stringify(brevoPayload),
     })
 
     if (!res.ok) {
