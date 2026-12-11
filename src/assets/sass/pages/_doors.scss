@@ -36,6 +36,16 @@
     color: rgba(255, 255, 255, 0.82);
     font-size: 0.9375rem;
     line-height: 1.6;
+
+    a {
+      color: #fff;
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+
+      &:hover { color: #f3e6d4; }
+    }
+
+    & + & { margin-top: -14px; }
   }
   img { display: block; width: 100%; object-fit: cover; }
 
@@ -860,6 +870,85 @@
 .doors-page #process .doors-process-num {
   background: #f4efea;
   color: var(--works-bg);
+}
+
+.vl-page #process.doors-process {
+  background: var(--doors-bg);
+  color: var(--doors-ink);
+  --doors-line: rgba(28, 20, 13, 0.22);
+
+  h2, h3 { color: var(--doors-ink); }
+
+  .services-eyebrow {
+    color: var(--text-dark);
+    background: rgba(28, 20, 13, 0.06);
+    border-color: rgba(28, 20, 13, 0.16);
+  }
+
+  .doors-process-timeline p { color: var(--doors-muted); }
+
+  .doors-process-num {
+    background: var(--doors-mocha);
+    color: #f4efea;
+  }
+}
+
+.vl-page .doors-process-timeline {
+  @media (min-width: 1101px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (min-width: 561px) and (max-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    li:nth-child(2)::after { display: none; }
+  }
+}
+
+.vl-page {
+  .hero-bg-img { background-color: #120a04; }
+
+  #vl-form { scroll-margin-top: 96px; }
+
+  .faq-item.open .faq-a { max-height: 32rem; }
+
+  .hfo-fg--check input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    padding: 0;
+    flex-shrink: 0;
+    accent-color: var(--cta-btn);
+  }
+}
+
+.vl-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+
+.vl-page .hfo-fg.fg--error .vl-check { color: #c0392b; }
+
+.vl-form-status {
+  min-height: 1.2em;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #c0392b;
+}
+
+#vl-success {
+  text-align: center;
+  padding: 12px 0;
+  color: var(--text-dark);
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .doors-process-timeline {

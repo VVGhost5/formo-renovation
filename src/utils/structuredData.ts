@@ -472,6 +472,127 @@ function serviceOffer(service: {name: string; description: string}, serviceType:
 	}
 }
 
+/** WebPage + Service — used on /services/vehicle-lockout/ */
+export function buildVehicleLockoutPageJsonLd(opts: {
+	name: string
+	description: string
+	telephone?: string
+	process: DoorsProcessLd
+	faqs: DoorsFaqLd[]
+	places?: string[]
+}): object {
+	const pageUrl = `${SITE_URL}/services/vehicle-lockout/`
+	const pageId = `${pageUrl}#webpage`
+	const serviceId = `${pageUrl}#service`
+	const breadcrumbId = `${pageUrl}#breadcrumb`
+	const processId = `${pageUrl}#process`
+	const digits = (opts.telephone ?? '16729958850').replace(/\D/g, '')
+	const telephone = `+${digits.length === 10 ? `1${digits}` : digits}`
+	const steps = uniqueServices(opts.process.steps ?? []).filter((step) => step.description)
+	const faqs = (opts.faqs ?? [])
+		.map((item) => ({question: schemaText(item.question), answer: schemaText(item.answer)}))
+		.filter((item) => item.question && item.answer)
+	const places = (opts.places ?? [])
+		.map((place) => schemaText(place))
+		.filter((place) => place && !place.startsWith('+'))
+		.filter((place, index, all) => all.indexOf(place) === index)
+		.map((name) => ({'@type': 'Place', name}))
+
+	return {
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'WebPage',
+				'@id': pageId,
+				url: pageUrl,
+				name: opts.name,
+				description: opts.description,
+				inLanguage: 'en-CA',
+				isPartOf: {'@id': WEBSITE_ID},
+				about: {'@id': serviceId},
+				breadcrumb: {'@id': breadcrumbId},
+				mainEntity: {'@id': serviceId},
+			},
+			{
+				'@type': 'BreadcrumbList',
+				'@id': breadcrumbId,
+				itemListElement: [
+					{'@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/`},
+					{'@type': 'ListItem', position: 2, name: 'Services', item: `${SITE_URL}/services/`},
+					{'@type': 'ListItem', position: 3, name: 'Vehicle Lockout Assistance', item: pageUrl},
+				],
+			},
+			{
+				'@type': 'Service',
+				'@id': serviceId,
+				name: 'Vehicle Lockout Assistance',
+				serviceType: 'Vehicle lockout assistance',
+				url: pageUrl,
+				description: schemaText(opts.description),
+				provider: organizationRef(),
+				areaServed: [
+					{
+						'@type': 'City',
+						name: 'Victoria',
+						containedInPlace: {
+							'@type': 'AdministrativeArea',
+							name: 'British Columbia',
+						},
+					},
+					...places,
+				],
+				availableChannel: {
+					'@type': 'ServiceChannel',
+					servicePhone: {
+						'@type': 'ContactPoint',
+						telephone,
+						contactType: 'customer service',
+						areaServed: 'CA',
+						availableLanguage: 'en',
+					},
+					serviceUrl: pageUrl,
+				},
+			},
+			...(steps.length
+				? [
+						{
+							'@type': 'HowTo',
+							'@id': processId,
+							name: schemaText(opts.process.name) || 'How vehicle lockout assistance works',
+							...(schemaText(opts.process.description) ? {description: schemaText(opts.process.description)} : {}),
+							about: {'@id': serviceId},
+							isPartOf: {'@id': pageId},
+							step: steps.map((step, index) => ({
+								'@type': 'HowToStep',
+								position: index + 1,
+								name: step.name,
+								text: step.description,
+							})),
+						},
+					]
+				: []),
+			...(faqs.length
+				? [
+						{
+							'@type': 'FAQPage',
+							'@id': `${pageUrl}#faq`,
+							url: `${pageUrl}#faq`,
+							isPartOf: {'@id': pageId},
+							mainEntity: faqs.map((item) => ({
+								'@type': 'Question',
+								name: item.question,
+								acceptedAnswer: {
+									'@type': 'Answer',
+									text: item.answer,
+								},
+							})),
+						},
+					]
+				: []),
+		],
+	}
+}
+
 /** WebPage + Service catalog — used on /services/doors/ */
 export function buildDoorsPageJsonLd(opts: {
 	name: string

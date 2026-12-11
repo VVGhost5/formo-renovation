@@ -29,7 +29,7 @@ import {serviceInterestForPage} from '../../utils/serviceInterest'
 export async function getStaticPaths() {
 	const services = await getAllServicePages()
 	return services
-		.filter((service) => service.pageSlug !== 'doors')
+		.filter((service) => service.pageSlug !== 'doors' && service.pageSlug !== 'vehicle-lockout')
 		.map((service) => ({
 			params: {slug: service.pageSlug},
 			props: {service},

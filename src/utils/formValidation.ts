@@ -14,6 +14,11 @@ export const MESSAGES = {
   service: 'Please select a service.',
   messageLimit: 'You have reached the 1,200 character limit.',
   propertyAddressLimit: 'You have reached the 100 word limit.',
+  location: 'Please enter your car location.',
+  vehicleMakeModel: 'Please enter the vehicle make and model.',
+  vehicleYear: 'Enter a 4-digit year (e.g. 2019).',
+  authorization: 'Please confirm that you are authorized to access this vehicle.',
+  phoneRequired: 'Please enter your phone number.',
 } as const
 
 export function isRequired(value: string): boolean {
@@ -216,6 +221,36 @@ export function bindOptionalMessageField(
   errorClass = 'fg--error',
 ): void {
   bindFieldValidation(field, container, validateOptionalMessage, errorClass)
+}
+
+export function validateVehicleLockoutFields(values: {
+  name: string
+  phone: string
+  location: string
+  vehicleMakeModel: string
+  vehicleYear?: string
+  comment?: string
+  authorized: boolean
+}): FieldErrors {
+  const errors: FieldErrors = {}
+
+  if (!isRequired(values.name)) errors.name = MESSAGES.name
+
+  if (!isRequired(values.phone)) errors.phone = MESSAGES.phoneRequired
+  else if (!isValidPhone(values.phone)) errors.phone = MESSAGES.phone
+
+  if (!isRequired(values.location)) errors.location = MESSAGES.location
+  if (!isRequired(values.vehicleMakeModel)) errors.vehicleMakeModel = MESSAGES.vehicleMakeModel
+
+  const year = values.vehicleYear?.trim() ?? ''
+  if (year && !/^\d{4}$/.test(year)) errors.vehicleYear = MESSAGES.vehicleYear
+
+  const commentError = validateOptionalMessage(values.comment ?? '')
+  if (commentError) errors.comment = commentError
+
+  if (!values.authorized) errors.authorized = MESSAGES.authorization
+
+  return errors
 }
 
 export function applyFieldErrors(

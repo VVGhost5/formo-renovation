@@ -1,0 +1,162 @@
+---
+import FormPrivacyNote from './FormPrivacyNote.astro'
+import FieldLabel from './FieldLabel.astro'
+import { DEFAULT_FORM_PRIVACY_NOTICE } from '../utils/formPrivacyNotice'
+
+interface Props {
+	formPrivacyNotice?: string
+}
+
+const { formPrivacyNotice = DEFAULT_FORM_PRIVACY_NOTICE } = Astro.props
+---
+
+<div class="hero-form-overlay">
+  <div class="hfo-title">Request a callback</div>
+  <p class="hfo-sub">Tell us where you are and what you drive. We'll confirm availability and the price before you agree to a visit.</p>
+  <form id="vl-form" class="hfo-fields" novalidate>
+    <input type="hidden" name="formType" value="request-vehicle-lockout" />
+    <div class="hfo-fg" data-field="name">
+      <FieldLabel htmlFor="vl-name" text="Name" required />
+      <input id="vl-name" name="Name" type="text" placeholder="Your name" autocomplete="name" maxlength="100" />
+    </div>
+    <div class="hfo-fg" data-field="phone">
+      <FieldLabel htmlFor="vl-phone" text="Phone" required />
+      <input id="vl-phone" name="Phone" type="tel" data-phone-mask placeholder="+1 (250) 000-0000" autocomplete="tel" />
+    </div>
+    <div class="hfo-fg" data-field="location">
+      <FieldLabel htmlFor="vl-location" text="Your car location" required />
+      <input
+        id="vl-location"
+        name="location"
+        type="text"
+        placeholder="City and nearest intersection or landmark"
+        maxlength="150"
+      />
+    </div>
+    <div class="hfo-fg" data-field="vehicleMakeModel">
+      <FieldLabel htmlFor="vl-make-model" text="Vehicle make and model" required />
+      <input id="vl-make-model" name="vehicleMakeModel" type="text" placeholder="e.g. Toyota Camry" maxlength="100" />
+    </div>
+    <div class="hfo-fg" data-field="vehicleYear">
+      <FieldLabel htmlFor="vl-year" text="Year (optional)" />
+      <input id="vl-year" name="vehicleYear" type="text" inputmode="numeric" placeholder="e.g. 2019" maxlength="4" />
+    </div>
+    <div class="hfo-fg" data-field="comment">
+      <FieldLabel htmlFor="vl-comment" text="Comment (optional)" />
+      <textarea id="vl-comment" name="comment" rows="3" placeholder="Anything else we should know?" maxlength="1200"></textarea>
+    </div>
+    <div class="hfo-fg hfo-fg--check" data-field="authorized">
+      <label class="vl-check" for="vl-authorized">
+        <input id="vl-authorized" name="authorized" type="checkbox" />
+        <span>I confirm that I'm authorized to access this vehicle<span class="field-req" aria-hidden="true">*</span></span>
+      </label>
+    </div>
+    <button type="submit" class="hfo-submit" id="vl-submit">Request a Callback</button>
+    <FormPrivacyNote text={formPrivacyNotice} />
+    <p class="vl-form-status" id="vl-status" role="status" aria-live="polite"></p>
+  </form>
+  <div class="hfo-success" id="vl-success" hidden>
+    Request sent. We'll call you back to confirm availability and the price.
+  </div>
+</div>
+
+<script>
+  import { applyFieldErrors, bindOptionalMessageField, validateVehicleLockoutFields } from '../utils/formValidation'
+  import { initPhoneMasks } from '../utils/phoneMask'
+  import { trackLeadOnce } from '../utils/analytics'
+
+  const form = document.getElementById('vl-form') as HTMLFormElement | null
+  const submit = document.getElementById('vl-submit') as HTMLButtonElement | null
+  const success = document.getElementById('vl-success') as HTMLElement | null
+  const status = document.getElementById('vl-status') as HTMLElement | null
+  const submitLabel = 'Request a Callback'
+
+  if (form) initPhoneMasks(form)
+  bindOptionalMessageField(
+    document.getElementById('vl-comment') as HTMLTextAreaElement | null,
+    form?.querySelector('[data-field="comment"]') as HTMLElement | null,
+  )
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    if (!form || !submit) return
+
+    const name = (document.getElementById('vl-name') as HTMLInputElement)?.value ?? ''
+    const phone = (document.getElementById('vl-phone') as HTMLInputElement)?.value ?? ''
+    const location = (document.getElementById('vl-location') as HTMLInputElement)?.value ?? ''
+    const vehicleMakeModel = (document.getElementById('vl-make-model') as HTMLInputElement)?.value ?? ''
+    const vehicleYear = (document.getElementById('vl-year') as HTMLInputElement)?.value ?? ''
+    const comment = (document.getElementById('vl-comment') as HTMLTextAreaElement)?.value ?? ''
+    const authorized = (document.getElementById('vl-authorized') as HTMLInputElement)?.checked ?? false
+
+    const errors = validateVehicleLockoutFields({
+      name,
+      phone,
+      location,
+      vehicleMakeModel,
+      vehicleYear,
+      comment,
+      authorized,
+    })
+    const valid = applyFieldErrors(
+      {
+        name: form.querySelector('[data-field="name"]') as HTMLElement,
+        phone: form.querySelector('[data-field="phone"]') as HTMLElement,
+        location: form.querySelector('[data-field="location"]') as HTMLElement,
+        vehicleMakeModel: form.querySelector('[data-field="vehicleMakeModel"]') as HTMLElement,
+        vehicleYear: form.querySelector('[data-field="vehicleYear"]') as HTMLElement,
+        comment: form.querySelector('[data-field="comment"]') as HTMLElement,
+        authorized: form.querySelector('[data-field="authorized"]') as HTMLElement,
+      },
+      errors,
+    )
+    if (!valid) {
+      if (status) status.textContent = 'Please check the highlighted fields.'
+      return
+    }
+
+    if (status) status.textContent = ''
+    submit.disabled = true
+    submit.textContent = 'Sending…'
+
+    const payload: Record<string, string> = {
+      formType: 'request-vehicle-lockout',
+      Name: name.trim(),
+      Phone: phone.trim(),
+      'Your car location': location.trim(),
+      'Vehicle Make & Model': vehicleMakeModel.trim(),
+      'Authorized to Access': 'confirmed',
+      Timestamp: new Date().toISOString(),
+    }
+    if (vehicleYear.trim()) payload['Vehicle Year'] = vehicleYear.trim()
+    if (comment.trim()) payload.Comment = comment.trim()
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const data = await res.json()
+      if (data.ok) {
+        form.hidden = true
+        if (success) success.hidden = false
+        if (typeof data.requestId === 'string') {
+          trackLeadOnce({
+            requestId: data.requestId,
+            serviceCategory: 'vehicle-lockout',
+            formId: 'vehicle-lockout-form',
+          })
+        }
+      } else {
+        submit.disabled = false
+        submit.textContent = submitLabel
+        if (status) status.textContent = 'Something went wrong. Please try again.'
+      }
+    } catch {
+      submit.disabled = false
+      submit.textContent = submitLabel
+      if (status) status.textContent = 'Something went wrong. Please try again.'
+    }
+  })
+</script>

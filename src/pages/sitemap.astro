@@ -38,6 +38,12 @@ const sections = [
 					name: 'Doors',
 					desc: 'Door installation and repair for homes and businesses in Victoria, BC',
 				}
+				: entry.kind === 'vehicle-lockout'
+				? {
+					href: '/services/vehicle-lockout/',
+					name: 'Vehicle Lockout Assistance',
+					desc: 'Mobile help when your keys are locked inside your vehicle in Victoria, BC',
+				}
 				: {
 					href: `/services/${entry.service.pageSlug}/`,
 					name: entry.service.quickName || entry.service.title,

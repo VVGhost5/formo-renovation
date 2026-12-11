@@ -9,6 +9,7 @@ import {
   validateOptionalMessage,
   validateOptionalPropertyAddress,
   validatePhoneField,
+  validateVehicleLockoutFields,
 } from '../../utils/formValidation'
 import { reportHttpError } from '../../utils/monitoring'
 
@@ -17,6 +18,7 @@ const FORM_TYPE_LABELS: Record<string, string> = {
   'request-consultation': '02 · Send Us a Message',
   'request-message-response': '03 · Quick Contact (Sidebar)',
   'request-doors-estimate': '04 · Door Estimate',
+  'request-vehicle-lockout': 'Vehicle Lockout — New Request',
 }
 
 function submissionTimestamp(date = new Date()): string {
@@ -169,6 +171,19 @@ function validateSubmission(formType: string, fields: Record<string, string>): s
     const phoneError = validatePhoneField(phone)
     if (phoneError) return phoneError
     return null
+  }
+
+  if (formType === 'request-vehicle-lockout') {
+    const errors = validateVehicleLockoutFields({
+      name,
+      phone,
+      location: fields['Your car location'] ?? '',
+      vehicleMakeModel: fields['Vehicle Make & Model'] ?? '',
+      vehicleYear: fields['Vehicle Year'] ?? '',
+      comment: fields.Comment ?? '',
+      authorized: (fields['Authorized to Access'] ?? '').toLowerCase() === 'confirmed',
+    })
+    return Object.values(errors)[0] ?? null
   }
 
   return 'Unknown form type'
@@ -334,7 +349,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const brevoPayload: Record<string, unknown> = {
       sender: { name: 'Formo Renovations', email: senderEmail },
       to: [{ email: notificationEmail }],
-      subject: `[${requestId}] New Inquiry — ${label}`,
+      subject: formType === 'request-vehicle-lockout'
+        ? `[${requestId}] Vehicle Lockout — New Request`
+        : `[${requestId}] New Inquiry — ${label}`,
       htmlContent: html,
     }
 

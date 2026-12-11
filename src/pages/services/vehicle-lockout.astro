@@ -1,0 +1,223 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import TheNav from '../../components/vue/TheNav.vue'
+import TheFooter from '../../components/TheFooter.astro'
+import BreadcrumbNav from '../../components/BreadcrumbNav.astro'
+import VehicleLockoutForm from '../../components/VehicleLockoutForm.astro'
+import {
+	getDoorsPage,
+	getSiteSettings,
+	DEFAULT_DOORS_PAGE,
+	DEFAULT_SITE_SETTINGS,
+} from '../../utils/sanity'
+import {buildVehicleLockoutPageJsonLd} from '../../utils/structuredData'
+
+const PAGE_TITLE = 'Vehicle Lockout Assistance in Victoria, BC | Formo'
+const PAGE_DESCRIPTION =
+	'Keys locked inside your vehicle in Victoria, BC? Call FORMO or request a callback to check availability and get a quote. We\'ll confirm the price and estimated arrival time before you agree to the visit.'
+
+const HERO_SUBTITLE =
+	'Keys locked inside your vehicle? Call FORMO or request a callback to check availability and get a quote. We\'ll confirm the price and estimated arrival time before you agree to the visit. Please have a photo ID and proof that you\'re authorized to access the vehicle.'
+
+const PROCESS_STEPS = [
+	{
+		title: 'Submit a request',
+		description: 'Fill in the form or call us. Describe what happened and where the vehicle is.',
+	},
+	{
+		title: 'Confirmation',
+		description:
+			'We calculate the price and give you an estimated arrival time. If you agree, a technician leaves for your location right away.',
+	},
+	{
+		title: 'While you wait',
+		description:
+			'Please have photo ID and a document ready that confirms you are authorized to access the vehicle.',
+	},
+	{
+		title: 'Unlocking the vehicle',
+		description: 'Our technician unlocks the vehicle so you can continue on your way.',
+	},
+]
+
+const FAQ_ITEMS = [
+	{
+		question: 'What should I do if I accidentally locked my keys inside my vehicle?',
+		answer:
+			'Check whether any door is still unlocked. If the vehicle is fully locked, call us or fill in the form on this page. Please describe the situation, the make, model, and year, your location, and whether you have a document that confirms you are authorized to access the vehicle.',
+	},
+	{
+		question: 'What is the difference between car lockout service and a locksmith?',
+		answer:
+			'This service only unlocks a vehicle when the keys are locked inside. It does not include key cutting, rekeying, lock repair, or new hardware. For that work, call a locksmith.',
+	},
+	{
+		question: 'How much does vehicle lockout assistance cost?',
+		answer:
+			'The price depends on the details you provide. Before you agree to the visit, we tell you the final price.',
+	},
+	{
+		question: 'What do I need to show before the vehicle is unlocked?',
+		answer:
+			'Photo ID and proof you are authorized to access the vehicle, such as registration or insurance. We confirm this before unlocking.',
+	},
+	{
+		question: 'Will you confirm the price and arrival time before I commit?',
+		answer:
+			'Yes. We confirm both before you agree. You can decline before a technician is dispatched.',
+	},
+	{
+		question: 'Do you cut keys or replace locks?',
+		answer: 'No. Unlocking only. Key cutting and locksmith work are a separate trade.',
+	},
+]
+
+let site = DEFAULT_SITE_SETTINGS
+let serviceAreas = DEFAULT_DOORS_PAGE.serviceAreas
+
+try {
+	const [siteResult, doorsPage] = await Promise.all([getSiteSettings(), getDoorsPage()])
+	site = siteResult
+	if (doorsPage.serviceAreas.length) serviceAreas = doorsPage.serviceAreas
+} catch (err) {
+	console.warn('[sanity] Vehicle lockout page fallback.', err)
+}
+
+const phoneDigits = site.phone.replace(/\D/g, '')
+const phoneLabel = phoneDigits === '16729958850' || phoneDigits === '6729958850'
+	? '(672) 995-8850'
+	: (site.phone.trim() || '(672) 995-8850')
+const phoneHref = `tel:${phoneDigits || '16729958850'}`
+
+const pageJsonLd = buildVehicleLockoutPageJsonLd({
+	name: PAGE_TITLE,
+	description: PAGE_DESCRIPTION,
+	telephone: site.phone,
+	process: {
+		name: 'How vehicle lockout assistance works',
+		steps: PROCESS_STEPS.map((step) => ({name: step.title, description: step.description})),
+	},
+	faqs: FAQ_ITEMS,
+	places: serviceAreas,
+})
+---
+
+<Layout title={PAGE_TITLE} description={PAGE_DESCRIPTION} jsonLd={pageJsonLd}>
+  <TheNav client:load page="services" phone={site.phone} email={site.email} workingHours={site.workingHours} emailNote={site.emailNote} whatsapp={site.whatsapp} whatsappNote={site.whatsappNote} formPrivacyNotice={site.formPrivacyNotice} quickForm={site.quickForm} />
+
+  <main class="doors-page vl-page" id="main">
+    <section id="hero" class="hero svc-page-hero" aria-labelledby="vl-hero-title">
+      <div class="hero-bg-img" aria-hidden="true"></div>
+      <BreadcrumbNav items={[{ label: 'Services', href: '/services/' }, { label: 'Vehicle Lockout Assistance' }]} />
+      <div class="container">
+        <div class="hero-content">
+          <div class="hero-left">
+            <div class="hero-eyebrow">
+              <span class="hero-dot"></span>
+              Victoria, BC
+            </div>
+            <h1 id="vl-hero-title" class="hero-h1">
+              Vehicle Lockout Assistance
+              <em>in Victoria, BC</em>
+            </h1>
+            <hr class="hero-line" />
+            <p class="hero-desc">{HERO_SUBTITLE}</p>
+            <div class="hero-actions">
+              {phoneHref !== 'tel:' && (
+                <a class="btn-dark" href={phoneHref}>
+                  <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                  Call {phoneLabel}
+                </a>
+              )}
+              <a class="btn-outline" href="#vl-form">Request a Callback</a>
+            </div>
+          </div>
+          <div class="hero-right">
+            <VehicleLockoutForm formPrivacyNotice={site.formPrivacyNotice} />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="doors-process doors-section" id="process" aria-labelledby="vl-process-title">
+      <div class="container">
+        <div class="doors-wrap">
+          <div class="doors-section-top">
+            <div>
+              <span class="services-eyebrow">Our process</span>
+              <h2 id="vl-process-title">How a lockout visit works</h2>
+            </div>
+          </div>
+          <ol class="doors-process-timeline">
+            {PROCESS_STEPS.map((step, index) => (
+              <li>
+                <span class="doors-process-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="doors-section" id="service-areas" aria-labelledby="vl-areas-title">
+      <div class="container">
+        <div class="doors-wrap">
+          <div class="doors-section-top">
+            <div>
+              <span class="services-eyebrow">Service area</span>
+              <h2 id="vl-areas-title">Victoria and Vancouver Island</h2>
+            </div>
+          </div>
+          <ul class="doors-areas">
+            {serviceAreas.map((area) => (
+              <li class="doors-area">{area}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="doors-faq doors-section" id="faq" aria-labelledby="vl-faq-title">
+      <div class="container">
+        <div class="doors-wrap">
+          <div class="doors-section-top">
+            <div>
+              <span class="services-eyebrow">FAQ</span>
+              <h2 id="vl-faq-title">Frequently asked questions</h2>
+            </div>
+          </div>
+          <ul class="faq-list">
+            {FAQ_ITEMS.map((item) => (
+              <li class="faq-item">
+                <button class="faq-q" type="button">
+                  <span class="fq-text">{item.question}</span>
+                  <div class="fq-icon">+</div>
+                </button>
+                <div class="faq-a">
+                  <div class="faq-a-inner">{item.answer}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <TheFooter site={site} />
+</Layout>
+
+<script>
+  document.querySelectorAll('.vl-page .faq-q').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item') as HTMLElement
+      const isOpen = item.classList.contains('open')
+      document.querySelectorAll('.vl-page .faq-item.open').forEach((openItem) => openItem.classList.remove('open'))
+      if (!isOpen) item.classList.add('open')
+    })
+  })
+</script>
