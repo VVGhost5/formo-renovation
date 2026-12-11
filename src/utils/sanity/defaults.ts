@@ -378,28 +378,183 @@ export const DEFAULT_CONTACTS_PAGE: ContactsPageContent = {
 
 export const DEFAULT_DOORS_PAGE: DoorsPageContent = {
 	seo: {
-		title: 'Formo | Door Installation & Repair in Victoria, BC',
+		title: 'Door Repair & Installation in Victoria, BC | Formo',
 		description:
-			'Formo door installation and repair in Victoria, BC. Explore entry, patio, interior, garage, commercial and industrial door services and request an estimate.',
+			'Door repair in Victoria, BC for exterior, interior, patio and sliding doors. Frame, jamb and hardware repairs, plus installation and replacement. Free estimate.',
 		ogImageUrl: null,
 		jsonLd: '',
 	},
-	heroEyebrow: 'Door installation & repair · Victoria, BC',
-	heroTitleBefore: 'A better door.',
-	heroTitleEmphasis: 'A better welcome.',
-	heroSubtitle: 'Thoughtfully chosen. Carefully installed.',
+	heroEyebrow: 'Victoria & Vancouver Island',
+	heroTitleBefore: 'Door Repair & Installation',
+	heroTitleEmphasis: 'in Victoria, BC',
+	heroSubtitle:
+		'We repair and replace exterior, interior, patio and sliding doors in Victoria, BC, including frames, jambs, locks, rollers and weatherstripping.',
 	heroPrimaryCtaLabel: 'Get a free estimate',
 	heroSecondaryCtaLabel: 'Explore doors',
-	heroImageAlt: 'Architectural concept: a modern West Coast home with cedar siding and a charcoal entry door',
-	heroCaption: 'Made for the way you live.',
-	introEyebrow: 'Meet Formo',
-	introTitleBefore: 'Good design.',
-	introTitleEmphasis: 'Down to the details.',
-	introBody:
-		'Formo Renovations is a Victoria-based renovation and finishing company, bringing experience from Europe and Canada to homes across Vancouver Island. Our door services bring that same attention to the details you see and use every day.',
-	introLinkLabel: 'About Formo Renovations',
-	introLinkHref: '/about-us/',
-	availabilityLabel: 'Here when you need us.',
+	heroImageAlt: 'Patio doors on a Victoria home',
+	heroCaption: 'Door repair and installation in Victoria, BC',
+	highlightCards: [
+		{
+			title: 'Door Repair',
+			description:
+				'Door adjustments, alignment and repairs for doors that stick, scrape or will not close, including locks, handles and weatherstripping.',
+			icon: 'fa-solid fa-wrench',
+			target: 'door-services',
+			cta: 'See door repairs',
+		},
+		{
+			title: 'Door Installation & Replacement',
+			description:
+				'Supply and installation of front, exterior and interior doors, including replacement of the door and frame together.',
+			icon: 'fa-solid fa-door-open',
+			target: 'front-and-exterior-doors',
+			cta: 'See installation',
+		},
+		{
+			title: 'Patio & Sliding Doors',
+			description:
+				'Repairs for patio and sliding doors that stick or will not glide, including rollers, tracks and locks, plus new installation.',
+			icon: 'fa-solid fa-arrows-left-right',
+			target: 'patio-sliding-doors',
+			cta: 'See patio doors',
+		},
+		{
+			title: 'Door Frame & Threshold Repair',
+			description:
+				'Repair or replace rotten, broken or loose door frames, jambs and thresholds on exterior and interior openings.',
+			icon: 'fa-solid fa-hammer',
+			target: 'door-frames',
+			cta: 'See frame repair',
+		},
+	],
+	overviewEyebrow: 'Services overview',
+	overviewTitle: 'Door services in Victoria',
+	overviewItems: [
+		{
+			id: 'door-services',
+			title: 'Door Repair',
+			description:
+				'A door that sticks, scrapes, or will not latch can often be put right without replacing the slab. We realign the door, adjust the hinges, and repair locks, handles, and weatherstripping so it opens easily and seals again.',
+			imageKey: 'front-entry',
+			items: [
+				'Entry door repair',
+				'Exterior door repair',
+				'Interior door repair',
+				'Patio door repair',
+				'Commercial and storefront door repair',
+			],
+		},
+		{
+			id: 'front-and-exterior-doors',
+			title: 'Door Installation & Replacement',
+			description:
+				'When the slab is warped, damaged, or the wrong fit for the opening, we supply and install a new door. Front, exterior, and interior doors can be replaced on their own, or together with the frame when the opening needs it.',
+			imageKey: 'glass-insert',
+			items: [
+				'Front entry door installation',
+				'Exterior door replacement',
+				'Interior door installation',
+				'Door and frame replacement',
+				'Glass insert replacement',
+			],
+		},
+		{
+			id: 'patio-sliding-doors',
+			title: 'Patio & Sliding Doors',
+			description:
+				'A patio or sliding door that drags, jumps the track, or will not lock is usually a roller, track, or alignment problem. We repair those parts, and install a new sliding, French, or bi-fold door when the old one is worn out.',
+			imageKey: 'patio-door',
+			items: [
+				'Sliding door roller replacement',
+				'Track repair and realignment',
+				'Patio door lock repair',
+				'Weather seal replacement',
+				'French and bi-fold door installation',
+				'Sliding door replacement',
+			],
+		},
+		{
+			id: 'door-frames',
+			title: 'Door Frame & Threshold Repair',
+			description:
+				'Rot, impact, or a loose jamb will keep a sound door from closing. We repair or replace door frames, jambs, and thresholds on exterior and interior openings, and replace only the part that will not hold.',
+			imageKey: 'interior-door',
+			items: [
+				'Rotten door frame repair',
+				'Door jamb repair and replacement',
+				'Loose or broken frame repair',
+				'Threshold replacement',
+				'Exterior opening repair',
+				'Interior frame repair',
+			],
+		},
+	],
+	areasEyebrow: 'Service area',
+	areasTitle: 'Door repair across Victoria and Vancouver Island',
+	areasBody:
+		'Formo is based in Victoria, BC. Free on-site assessments are available within 60 km of Victoria, with no travel charge. For the right project, the team also travels farther on Vancouver Island.',
+	serviceAreas: [
+		'Fairfield',
+		'Oak Bay',
+		'Saanich',
+		'James Bay',
+		'Esquimalt',
+		'Langford',
+		'Colwood',
+		'Sidney',
+		'Nanaimo',
+		'Parksville',
+		'Comox',
+		'+ surrounding areas',
+	],
+	whyEyebrow: 'Why Formo',
+	whyTitle: 'Why homeowners call Formo for door repair',
+	whyPoints: [
+		{
+			title: 'Renovation experience',
+			description: '10+ years of renovation experience and 150+ completed projects on Vancouver Island.',
+		},
+		{
+			title: 'A written estimate',
+			description: `A written estimate within ${WORK_ESTIMATE_WITHIN}, after the opening and the scope are clear.`,
+		},
+		{
+			title: '6-month workmanship warranty',
+			description:
+				'A 6-month workmanship warranty on door repair and installation. Manufacturer warranties on doors and hardware are separate.',
+		},
+	],
+	faqEyebrow: 'FAQ',
+	faqTitle: 'Frequently asked questions',
+	faqTitleEmphasis: '',
+	faqSub: '',
+	faqItems: [
+		{
+			question: 'Should I repair or replace my door?',
+			answer:
+				'Many door problems can be fixed without a new door. We look at the slab, frame, and hardware and recommend the option that will hold up.',
+		},
+		{
+			question: 'Why does my door stick or not close?',
+			answer:
+				'Worn hinges, misalignment, swollen wood, and a shifted frame are the usual causes. An adjustment fixes many of them. A damaged frame or jamb may need repair or replacement.',
+		},
+		{
+			question: 'Can you repair a rotten door frame?',
+			answer:
+				'Often, yes, when the rot is local. If the frame, jamb, or threshold is too far gone, we replace that part instead of the whole door.',
+		},
+		{
+			question: 'Do you offer free estimates?',
+			answer:
+				'Yes. Send a short description and photos, and we will reply. If the door needs a look on site, we arrange that at no cost within our Victoria service area.',
+		},
+		{
+			question: 'Is the work covered by a warranty?',
+			answer:
+				'Yes. Door repair and installation include a 6-month workmanship warranty. If something we did fails in that period, we come back and fix it. Warranties from the door or hardware manufacturer are separate and depend on the product.',
+		},
+	],
 	estimateEyebrow: 'Your project starts here',
 	estimateTitle: 'Let’s talk doors.',
 	estimateLead: 'A few details. A clear next step.',
@@ -464,10 +619,10 @@ export const DEFAULT_DOORS_PAGE: DoorsPageContent = {
 	emergencyLead: 'Tell us what happened and confirm the next available appointment.',
 	emergencyCtaLabel: 'Request assistance',
 	emergencyService: 'Emergency Garage Door Repair',
-	processEyebrow: 'The Formo approach',
-	processTitleBefore: 'A clear process.',
-	processTitleEmphasis: 'A considered finish.',
-	processLead: 'Renovation experience.\nAttention to every door.',
+	processEyebrow: 'Our process',
+	processTitleBefore: 'Three steps to solve your door issue',
+	processTitleEmphasis: '',
+	processLead: '',
 	processSteps: [
 		{title: 'Consultation & assessment', description: 'Talk through your project, then assess the opening, measurements and scope on site.'},
 		{title: 'A clear, written estimate', description: `Review materials, labour and timing before agreeing on the work and signing a contract. The written estimate is ready within ${WORK_ESTIMATE_WITHIN}.`},

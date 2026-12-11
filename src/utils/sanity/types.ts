@@ -503,6 +503,22 @@ export type DoorsProofStat = {
 	label: string
 }
 
+export type DoorsHighlight = {
+	title: string
+	description: string
+	icon: string
+	target: string
+	cta: string
+}
+
+export type DoorsOverviewItem = {
+	id: string
+	title: string
+	description: string
+	imageKey: string
+	items: string[]
+}
+
 export type DoorsPageContent = {
 	seo: PageSeo
 	heroEyebrow: string
@@ -513,13 +529,22 @@ export type DoorsPageContent = {
 	heroSecondaryCtaLabel: string
 	heroImageAlt: string
 	heroCaption: string
-	introEyebrow: string
-	introTitleBefore: string
-	introTitleEmphasis: string
-	introBody: string
-	introLinkLabel: string
-	introLinkHref: string
-	availabilityLabel: string
+	highlightCards: DoorsHighlight[]
+	overviewEyebrow: string
+	overviewTitle: string
+	overviewItems: DoorsOverviewItem[]
+	areasEyebrow: string
+	areasTitle: string
+	areasBody: string
+	serviceAreas: string[]
+	whyEyebrow: string
+	whyTitle: string
+	whyPoints: DoorsStep[]
+	faqEyebrow: string
+	faqTitle: string
+	faqTitleEmphasis: string
+	faqSub: string
+	faqItems: FaqItem[]
 	estimateEyebrow: string
 	estimateTitle: string
 	estimateLead: string

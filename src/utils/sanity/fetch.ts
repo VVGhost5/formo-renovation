@@ -34,6 +34,8 @@ import type {
 	CertBadge,
 	ContactsPageContent,
 	DoorsCard,
+	DoorsHighlight,
+	DoorsOverviewItem,
 	DoorsPageContent,
 	DoorsProofStat,
 	DoorsStep,
@@ -317,8 +319,14 @@ const DOORS_PAGE_Q = defineQuery(`*[_id == "doorsPage"][0]{
   pageSeo{ title, description, ogImage{ asset, alt }, jsonLd },
   heroEyebrow, heroTitleBefore, heroTitleEmphasis, heroSubtitle,
   heroPrimaryCtaLabel, heroSecondaryCtaLabel, heroImageAlt, heroCaption,
-  introEyebrow, introTitleBefore, introTitleEmphasis, introBody,
-  introLinkLabel, introLinkHref, availabilityLabel,
+  highlightCards[]{ title, description, icon, target, cta },
+  overviewEyebrow, overviewTitle,
+  overviewItems[]{ id, title, description, imageKey, items },
+  areasEyebrow, areasTitle, areasBody, serviceAreas,
+  whyEyebrow, whyTitle,
+  whyPoints[]{ title, description },
+  faqEyebrow, faqTitle, faqTitleEmphasis, faqSub,
+  faqItems[]{ question, answer },
   estimateEyebrow, estimateTitle, estimateLead, estimateSubmitLabel,
   estimateNameLabel, estimateNamePlaceholder, estimateEmailLabel, estimateEmailPlaceholder,
   estimatePhoneLabel, estimatePhonePlaceholder, estimateServiceLabel, estimateServicePlaceholder,
@@ -1030,6 +1038,65 @@ function mapDoorsSteps(raw: unknown, fallback: DoorsStep[]): DoorsStep[] {
 	return steps.length ? steps : fallback
 }
 
+function mapDoorsHighlights(raw: unknown, fallback: DoorsHighlight[]): DoorsHighlight[] {
+	if (!Array.isArray(raw) || raw.length === 0) return fallback
+	const cards = raw
+		.map((item) => {
+			const card = item as Partial<DoorsHighlight>
+			return {
+				title: str(card.title),
+				description: str(card.description),
+				icon: str(card.icon),
+				target: str(card.target),
+				cta: str(card.cta),
+			}
+		})
+		.filter((card) => card.title)
+	return cards.length ? cards : fallback
+}
+
+function mapStringList(raw: unknown): string[] {
+	if (!Array.isArray(raw)) return []
+	return raw.map((item) => str(typeof item === 'string' ? item : '')).filter(Boolean)
+}
+
+function mapDoorsOverview(raw: unknown, fallback: DoorsOverviewItem[]): DoorsOverviewItem[] {
+	if (!Array.isArray(raw) || raw.length === 0) return fallback
+	const items = raw
+		.map((item) => {
+			const entry = item as Partial<DoorsOverviewItem>
+			const title = str(entry.title)
+			return {
+				id: str(entry.id) || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+				title,
+				description: str(entry.description),
+				imageKey: str(entry.imageKey),
+				items: mapStringList(entry.items),
+			}
+		})
+		.filter((item) => item.title)
+	// Published docs still hold the older overview topics, which have no photo.
+	if (!items.length || items.some((item) => !item.imageKey)) return fallback
+	return items
+}
+
+function mapDoorsAreas(raw: unknown, fallback: string[]): string[] {
+	if (!Array.isArray(raw) || raw.length === 0) return fallback
+	const areas = raw.map((item) => str(typeof item === 'string' ? item : '')).filter(Boolean)
+	return areas.length ? areas : fallback
+}
+
+function mapDoorsFaqs(raw: unknown, fallback: FaqItem[]): FaqItem[] {
+	if (!Array.isArray(raw) || raw.length === 0) return fallback
+	const items = raw
+		.map((item) => {
+			const entry = item as Partial<FaqItem>
+			return {question: str(entry.question), answer: str(entry.answer)}
+		})
+		.filter((item) => item.question && item.answer)
+	return items.length ? items : fallback
+}
+
 function mapDoorsStats(raw: unknown, fallback: DoorsProofStat[]): DoorsProofStat[] {
 	if (!Array.isArray(raw) || raw.length === 0) return fallback
 	const stats = raw
@@ -1041,27 +1108,64 @@ function mapDoorsStats(raw: unknown, fallback: DoorsProofStat[]): DoorsProofStat
 	return stats.length ? stats : fallback
 }
 
+const LEGACY_DOORS_COPY: Record<string, string> = {
+	'Formo | Door Installation & Repair in Victoria, BC': DEFAULT_DOORS_PAGE.seo.title,
+	'Door Repair & Replacement in Victoria | Formo': DEFAULT_DOORS_PAGE.seo.title,
+	'Formo door installation and repair in Victoria, BC. Explore entry, patio, interior, garage, commercial and industrial door services and request an estimate.':
+		DEFAULT_DOORS_PAGE.seo.description,
+	'Door repairs and replacement in Greater Victoria. Adjustment, frames, thresholds, weatherstripping, locks and sliding door rollers. Contact Formo for an estimate.':
+		DEFAULT_DOORS_PAGE.seo.description,
+	'Door installation & repair · Victoria, BC': DEFAULT_DOORS_PAGE.heroEyebrow,
+	'Door services · Greater Victoria, BC': DEFAULT_DOORS_PAGE.heroEyebrow,
+	'A better door.': DEFAULT_DOORS_PAGE.heroTitleBefore,
+	'Door repair & replacement.': DEFAULT_DOORS_PAGE.heroTitleBefore,
+	'A better welcome.': DEFAULT_DOORS_PAGE.heroTitleEmphasis,
+	'Made to fit.': DEFAULT_DOORS_PAGE.heroTitleEmphasis,
+	'Thoughtfully chosen. Carefully installed.': DEFAULT_DOORS_PAGE.heroSubtitle,
+	'Doors that stick, scrape or let in drafts? We repair, supply and install doors across Greater Victoria. Call (672) 995-8850 or request an estimate online.':
+		DEFAULT_DOORS_PAGE.heroSubtitle,
+	'Three steps to solve your door issue.': DEFAULT_DOORS_PAGE.processTitleBefore,
+}
+
+function currentDoorsCopy(value: string, fallback: string) {
+	return LEGACY_DOORS_COPY[value] ?? (value || fallback)
+}
+
 export function mapDoorsPage(doc: Record<string, unknown> | null): DoorsPageContent {
 	if (!doc) return DEFAULT_DOORS_PAGE
 	const d = doc as DoorsPageContent & {pageSeo?: RawPageSeo}
 	const fallback = DEFAULT_DOORS_PAGE
+	const seo = mapPageSeo(d.pageSeo, fallback.seo, null)
 	return {
-		seo: mapPageSeo(d.pageSeo, fallback.seo, null),
-		heroEyebrow: str(d.heroEyebrow, fallback.heroEyebrow),
-		heroTitleBefore: str(d.heroTitleBefore, fallback.heroTitleBefore),
-		heroTitleEmphasis: str(d.heroTitleEmphasis, fallback.heroTitleEmphasis),
-		heroSubtitle: str(d.heroSubtitle, fallback.heroSubtitle),
+		seo: {
+			...seo,
+			title: currentDoorsCopy(seo.title, fallback.seo.title),
+			description: currentDoorsCopy(seo.description, fallback.seo.description),
+		},
+		heroEyebrow: currentDoorsCopy(str(d.heroEyebrow, fallback.heroEyebrow), fallback.heroEyebrow),
+		heroTitleBefore: currentDoorsCopy(str(d.heroTitleBefore, fallback.heroTitleBefore), fallback.heroTitleBefore),
+		heroTitleEmphasis: currentDoorsCopy(str(d.heroTitleEmphasis, fallback.heroTitleEmphasis), fallback.heroTitleEmphasis),
+		heroSubtitle: currentDoorsCopy(str(d.heroSubtitle, fallback.heroSubtitle), fallback.heroSubtitle),
 		heroPrimaryCtaLabel: str(d.heroPrimaryCtaLabel, fallback.heroPrimaryCtaLabel),
 		heroSecondaryCtaLabel: str(d.heroSecondaryCtaLabel, fallback.heroSecondaryCtaLabel),
 		heroImageAlt: str(d.heroImageAlt, fallback.heroImageAlt),
 		heroCaption: str(d.heroCaption, fallback.heroCaption),
-		introEyebrow: str(d.introEyebrow, fallback.introEyebrow),
-		introTitleBefore: str(d.introTitleBefore, fallback.introTitleBefore),
-		introTitleEmphasis: str(d.introTitleEmphasis, fallback.introTitleEmphasis),
-		introBody: str(d.introBody, fallback.introBody),
-		introLinkLabel: str(d.introLinkLabel, fallback.introLinkLabel),
-		introLinkHref: str(d.introLinkHref, fallback.introLinkHref),
-		availabilityLabel: str(d.availabilityLabel, fallback.availabilityLabel),
+		highlightCards: mapDoorsHighlights(d.highlightCards, fallback.highlightCards),
+		overviewEyebrow: str(d.overviewEyebrow, fallback.overviewEyebrow),
+		overviewTitle: str(d.overviewTitle, fallback.overviewTitle),
+		overviewItems: mapDoorsOverview(d.overviewItems, fallback.overviewItems),
+		areasEyebrow: str(d.areasEyebrow, fallback.areasEyebrow),
+		areasTitle: str(d.areasTitle, fallback.areasTitle),
+		areasBody: str(d.areasBody, fallback.areasBody),
+		serviceAreas: mapDoorsAreas(d.serviceAreas, fallback.serviceAreas),
+		whyEyebrow: str(d.whyEyebrow, fallback.whyEyebrow),
+		whyTitle: str(d.whyTitle, fallback.whyTitle),
+		whyPoints: mapDoorsSteps(d.whyPoints, fallback.whyPoints),
+		faqEyebrow: str(d.faqEyebrow, fallback.faqEyebrow),
+		faqTitle: str(d.faqTitle, fallback.faqTitle),
+		faqTitleEmphasis: str(d.faqTitleEmphasis, fallback.faqTitleEmphasis),
+		faqSub: str(d.faqSub, fallback.faqSub),
+		faqItems: mapDoorsFaqs(d.faqItems, fallback.faqItems),
 		estimateEyebrow: str(d.estimateEyebrow, fallback.estimateEyebrow),
 		estimateTitle: str(d.estimateTitle, fallback.estimateTitle),
 		estimateLead: str(d.estimateLead, fallback.estimateLead),
@@ -1105,7 +1209,7 @@ export function mapDoorsPage(doc: Record<string, unknown> | null): DoorsPageCont
 		emergencyCtaLabel: str(d.emergencyCtaLabel, fallback.emergencyCtaLabel),
 		emergencyService: str(d.emergencyService, fallback.emergencyService),
 		processEyebrow: str(d.processEyebrow, fallback.processEyebrow),
-		processTitleBefore: str(d.processTitleBefore, fallback.processTitleBefore),
+		processTitleBefore: currentDoorsCopy(str(d.processTitleBefore, fallback.processTitleBefore), fallback.processTitleBefore),
 		processTitleEmphasis: str(d.processTitleEmphasis, fallback.processTitleEmphasis),
 		processLead: str(d.processLead, fallback.processLead),
 		processSteps: mapDoorsSteps(d.processSteps, fallback.processSteps),

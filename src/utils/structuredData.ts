@@ -438,6 +438,11 @@ export type DoorsProcessLd = {
 	steps: DoorsServiceLd[]
 }
 
+export type DoorsFaqLd = {
+	question: string
+	answer: string
+}
+
 function schemaText(value: string | undefined): string {
 	return (value ?? '').replace(/\s+/g, ' ').trim()
 }
@@ -474,6 +479,9 @@ export function buildDoorsPageJsonLd(opts: {
 	workTypes?: DoorsWorkTypeLd[]
 	catalogs: DoorsCatalogLd[]
 	process?: DoorsProcessLd
+	faqs?: DoorsFaqLd[]
+	places?: string[]
+	warrantyScope?: string
 }): object {
 	const pageUrl = `${SITE_URL}/services/doors/`
 	const pageId = `${pageUrl}#webpage`
@@ -521,6 +529,16 @@ export function buildDoorsPageJsonLd(opts: {
 	const steps = uniqueServices(opts.process?.steps ?? []).filter((step) => step.description)
 	const processName = schemaText(opts.process?.name)
 	const processDescription = schemaText(opts.process?.description)
+	const warrantyScope = schemaText(opts.warrantyScope)
+	const faqs = (opts.faqs ?? [])
+		.map((item) => ({question: schemaText(item.question), answer: schemaText(item.answer)}))
+		.filter((item) => item.question && item.answer)
+	const places = (opts.places ?? [])
+		.map((place) => schemaText(place))
+		.filter((place) => place && !place.startsWith('+'))
+		.filter((place, index, all) => all.indexOf(place) === index)
+		.map((name) => ({'@type': 'Place', name}))
+	const areaServed = [...AREA_SERVED, ...places]
 
 	return {
 		'@context': 'https://schema.org',
@@ -549,16 +567,17 @@ export function buildDoorsPageJsonLd(opts: {
 			{
 				'@type': 'Service',
 				'@id': serviceId,
-				name: 'Door repair, installation and replacement',
+				name: 'Door repair and installation in Victoria, BC',
 				...(serviceTypes.length === 1
 					? {serviceType: serviceTypes[0]}
 					: serviceTypes.length > 1
 						? {serviceType: serviceTypes}
 						: {}),
 				url: pageUrl,
-				description: workDescription || schemaText(opts.description),
+				description: schemaText(opts.description) || workDescription,
+				...(warrantyScope ? {termsOfService: warrantyScope} : {}),
 				provider: organizationRef(),
-				areaServed: AREA_SERVED,
+				areaServed,
 				audience: [
 					{'@type': 'PeopleAudience', audienceType: 'Homeowners'},
 					{
@@ -592,6 +611,24 @@ export function buildDoorsPageJsonLd(opts: {
 								position: index + 1,
 								name: step.name,
 								text: step.description,
+							})),
+						},
+					]
+				: []),
+			...(faqs.length
+				? [
+						{
+							'@type': 'FAQPage',
+							'@id': `${pageUrl}#faq`,
+							url: `${pageUrl}#faq`,
+							isPartOf: {'@id': pageId},
+							mainEntity: faqs.map((item) => ({
+								'@type': 'Question',
+								name: item.question,
+								acceptedAnswer: {
+									'@type': 'Answer',
+									text: item.answer,
+								},
 							})),
 						},
 					]

@@ -1,5 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {labelAndPlaceholder} from './fields/formCopy'
+import {DOOR_IMAGE_OPTIONS} from './objects/doorsCard'
 
 const card = (title, description, imageKey) => ({_type: 'doorsCard', title, description, imageKey})
 
@@ -31,6 +32,23 @@ const repairCards = [
 ]
 
 const step = (title, description) => ({_type: 'processStep', title, description})
+const highlight = (title, description, icon, target, cta) => ({
+  _type: 'doorsHighlight',
+  title,
+  description,
+  icon,
+  target,
+  cta,
+})
+const overviewItem = (id, title, description, imageKey, items) => ({
+  _type: 'doorsOverviewItem',
+  id,
+  title,
+  description,
+  imageKey,
+  items,
+})
+const faqItem = (question, answer) => ({_type: 'doorsFaqItem', question, answer})
 
 export default defineType({
   name: 'doorsPage',
@@ -38,7 +56,11 @@ export default defineType({
   type: 'document',
   fieldsets: [
     {name: 'hero', title: 'Hero', options: {collapsible: true}},
-    {name: 'intro', title: 'Intro', options: {collapsible: true, collapsed: true}},
+    {name: 'highlights', title: 'Service cards', options: {collapsible: true, collapsed: true}},
+    {name: 'overview', title: 'Services overview', options: {collapsible: true, collapsed: true}},
+    {name: 'areas', title: 'Service areas', options: {collapsible: true, collapsed: true}},
+    {name: 'why', title: 'Why choose us', options: {collapsible: true, collapsed: true}},
+    {name: 'faq', title: 'FAQ', options: {collapsible: true, collapsed: true}},
     {name: 'estimate', title: 'Estimate panel', options: {collapsible: true, collapsed: true}},
     {name: 'residential', title: 'Residential', options: {collapsible: true, collapsed: true}},
     {name: 'commercial', title: 'Commercial', options: {collapsible: true, collapsed: true}},
@@ -51,31 +73,194 @@ export default defineType({
       title: 'Page SEO',
       type: 'pageSeo',
       description: 'Meta title and description for /services/doors/',
+      initialValue: {
+        title: 'Door Repair & Installation in Victoria, BC | Formo',
+        description:
+          'Door repair in Victoria, BC for exterior, interior, patio and sliding doors. Frame, jamb and hardware repairs, plus installation and replacement. Free estimate.',
+      },
     }),
 
-    defineField({name: 'heroEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'hero', initialValue: 'Door installation & repair · Victoria, BC'}),
-    defineField({name: 'heroTitleBefore', title: 'Title — first line', type: 'string', fieldset: 'hero', initialValue: 'A better door.'}),
-    defineField({name: 'heroTitleEmphasis', title: 'Title — emphasis line', type: 'string', fieldset: 'hero', initialValue: 'A better welcome.'}),
-    defineField({name: 'heroSubtitle', title: 'Subtitle', type: 'string', fieldset: 'hero', initialValue: 'Thoughtfully chosen. Carefully installed.'}),
+    defineField({name: 'heroEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'hero', initialValue: 'Victoria & Vancouver Island'}),
+    defineField({name: 'heroTitleBefore', title: 'Title — first line', type: 'string', fieldset: 'hero', initialValue: 'Door Repair & Installation'}),
+    defineField({name: 'heroTitleEmphasis', title: 'Title — emphasis line', type: 'string', fieldset: 'hero', initialValue: 'in Victoria, BC'}),
+    defineField({name: 'heroSubtitle', title: 'Subtitle', type: 'text', rows: 3, fieldset: 'hero', initialValue: 'We repair and replace exterior, interior, patio and sliding doors in Victoria, BC, including frames, jambs, locks, rollers and weatherstripping.'}),
     defineField({name: 'heroPrimaryCtaLabel', title: 'Primary button', type: 'string', fieldset: 'hero', initialValue: 'Get a free estimate'}),
     defineField({name: 'heroSecondaryCtaLabel', title: 'Secondary link', type: 'string', fieldset: 'hero', initialValue: 'Explore doors'}),
     defineField({name: 'heroImageAlt', title: 'Hero image alt', type: 'string', fieldset: 'hero', initialValue: 'Architectural concept: a modern West Coast home with cedar siding and a charcoal entry door'}),
     defineField({name: 'heroCaption', title: 'Hero caption', type: 'string', fieldset: 'hero', initialValue: 'Made for the way you live.'}),
 
-    defineField({name: 'introEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'intro', initialValue: 'Meet Formo'}),
-    defineField({name: 'introTitleBefore', title: 'Title — first line', type: 'string', fieldset: 'intro', initialValue: 'Good design.'}),
-    defineField({name: 'introTitleEmphasis', title: 'Title — emphasis', type: 'string', fieldset: 'intro', initialValue: 'Down to the details.'}),
     defineField({
-      name: 'introBody',
+      name: 'highlightCards',
+      title: 'Service cards',
+      type: 'array',
+      fieldset: 'highlights',
+      of: [{
+        type: 'object',
+        name: 'doorsHighlight',
+        fields: [
+          defineField({name: 'title', title: 'Title', type: 'string', validation: (R) => R.required()}),
+          defineField({name: 'description', title: 'Description', type: 'text', rows: 3}),
+          defineField({name: 'icon', title: 'Icon class', type: 'string', description: 'Font Awesome classes, e.g. fa-solid fa-wrench'}),
+          defineField({name: 'target', title: 'Scroll target id', type: 'string'}),
+          defineField({name: 'cta', title: 'Button label', type: 'string'}),
+        ],
+        preview: {select: {title: 'title', subtitle: 'cta'}},
+      }],
+      initialValue: [
+        highlight('Door Repair', 'Door adjustments, alignment and repairs for doors that stick, scrape or will not close, including locks, handles and weatherstripping.', 'fa-solid fa-wrench', 'door-services', 'See door repairs'),
+        highlight('Door Installation & Replacement', 'Supply and installation of front, exterior and interior doors, including replacement of the door and frame together.', 'fa-solid fa-door-open', 'front-and-exterior-doors', 'See installation'),
+        highlight('Patio & Sliding Doors', 'Repairs for patio and sliding doors that stick or will not glide, including rollers, tracks and locks, plus new installation.', 'fa-solid fa-arrows-left-right', 'patio-sliding-doors', 'See patio doors'),
+        highlight('Door Frame & Threshold Repair', 'Repair or replace rotten, broken or loose door frames, jambs and thresholds on exterior and interior openings.', 'fa-solid fa-hammer', 'door-frames', 'See frame repair'),
+      ],
+    }),
+
+    defineField({name: 'overviewEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'overview', initialValue: 'Services overview'}),
+    defineField({name: 'overviewTitle', title: 'Title', type: 'string', fieldset: 'overview', initialValue: 'Door services in Victoria'}),
+    defineField({
+      name: 'overviewItems',
+      title: 'Overview blocks',
+      type: 'array',
+      fieldset: 'overview',
+      of: [{
+        type: 'object',
+        name: 'doorsOverviewItem',
+        fields: [
+          defineField({name: 'id', title: 'Anchor id', type: 'string'}),
+          defineField({name: 'title', title: 'Title', type: 'string', validation: (R) => R.required()}),
+          defineField({name: 'description', title: 'Description', type: 'text', rows: 4}),
+          defineField({
+            name: 'imageKey',
+            title: 'Image',
+            type: 'string',
+            options: {list: DOOR_IMAGE_OPTIONS, layout: 'dropdown'},
+          }),
+          defineField({
+            name: 'items',
+            title: 'Service list',
+            type: 'array',
+            of: [{type: 'string'}],
+          }),
+        ],
+        preview: {select: {title: 'title', subtitle: 'id'}},
+      }],
+      initialValue: [
+        overviewItem(
+          'door-services',
+          'Door Repair',
+          'A door that sticks, scrapes, or will not latch can often be put right without replacing the slab. We realign the door, adjust the hinges, and repair locks, handles, and weatherstripping so it opens easily and seals again.',
+          'front-entry',
+          [
+            'Entry door repair',
+            'Exterior door repair',
+            'Interior door repair',
+            'Patio door repair',
+            'Commercial and storefront door repair',
+          ],
+        ),
+        overviewItem(
+          'front-and-exterior-doors',
+          'Door Installation & Replacement',
+          'When the slab is warped, damaged, or the wrong fit for the opening, we supply and install a new door. Front, exterior, and interior doors can be replaced on their own, or together with the frame when the opening needs it.',
+          'glass-insert',
+          [
+            'Front entry door installation',
+            'Exterior door replacement',
+            'Interior door installation',
+            'Door and frame replacement',
+            'Glass insert replacement',
+          ],
+        ),
+        overviewItem(
+          'patio-sliding-doors',
+          'Patio & Sliding Doors',
+          'A patio or sliding door that drags, jumps the track, or will not lock is usually a roller, track, or alignment problem. We repair those parts, and install a new sliding, French, or bi-fold door when the old one is worn out.',
+          'patio-door',
+          [
+            'Sliding door roller replacement',
+            'Track repair and realignment',
+            'Patio door lock repair',
+            'Weather seal replacement',
+            'French and bi-fold door installation',
+            'Sliding door replacement',
+          ],
+        ),
+        overviewItem(
+          'door-frames',
+          'Door Frame & Threshold Repair',
+          'Rot, impact, or a loose jamb will keep a sound door from closing. We repair or replace door frames, jambs, and thresholds on exterior and interior openings, and replace only the part that will not hold.',
+          'interior-door',
+          [
+            'Rotten door frame repair',
+            'Door jamb repair and replacement',
+            'Loose or broken frame repair',
+            'Threshold replacement',
+            'Exterior opening repair',
+            'Interior frame repair',
+          ],
+        ),
+      ],
+    }),
+
+    defineField({name: 'areasEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'areas', initialValue: 'Service area'}),
+    defineField({name: 'areasTitle', title: 'Title', type: 'string', fieldset: 'areas', initialValue: 'Door repair across Victoria and Vancouver Island'}),
+    defineField({
+      name: 'areasBody',
       title: 'Body',
       type: 'text',
-      rows: 4,
-      fieldset: 'intro',
-      initialValue: 'Formo Renovations is a Victoria-based renovation and finishing company, bringing experience from Europe and Canada to homes across Vancouver Island. Our door services bring that same attention to the details you see and use every day.',
+      rows: 3,
+      fieldset: 'areas',
+      initialValue: 'Formo is based in Victoria, BC. Free on-site assessments are available within 60 km of Victoria, with no travel charge. For the right project, the team also travels farther on Vancouver Island.',
     }),
-    defineField({name: 'introLinkLabel', title: 'Link label', type: 'string', fieldset: 'intro', initialValue: 'About Formo Renovations'}),
-    defineField({name: 'introLinkHref', title: 'Link', type: 'string', fieldset: 'intro', initialValue: '/about-us/'}),
-    defineField({name: 'availabilityLabel', title: 'Availability label', type: 'string', fieldset: 'intro', initialValue: 'Here when you need us.'}),
+    defineField({
+      name: 'serviceAreas',
+      title: 'Areas',
+      type: 'array',
+      of: [{type: 'string'}],
+      fieldset: 'areas',
+      initialValue: ['Fairfield', 'Oak Bay', 'Saanich', 'James Bay', 'Esquimalt', 'Langford', 'Colwood', 'Sidney', 'Nanaimo', 'Parksville', 'Comox', '+ surrounding areas'],
+    }),
+
+    defineField({name: 'whyEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'why', initialValue: 'Why Formo'}),
+    defineField({name: 'whyTitle', title: 'Title', type: 'string', fieldset: 'why', initialValue: 'Why homeowners call Formo for door repair'}),
+    defineField({
+      name: 'whyPoints',
+      title: 'Points',
+      type: 'array',
+      of: [{type: 'processStep'}],
+      fieldset: 'why',
+      initialValue: [
+        step('Renovation experience', '10+ years of renovation experience and 150+ completed projects on Vancouver Island.'),
+        step('A written estimate', 'A written estimate within 72 hours, after the opening and the scope are clear.'),
+        step('6-month workmanship warranty', 'A 6-month workmanship warranty on door repair and installation. Manufacturer warranties on doors and hardware are separate.'),
+      ],
+    }),
+
+    defineField({name: 'faqEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'faq', initialValue: 'FAQ'}),
+    defineField({name: 'faqTitle', title: 'Title', type: 'string', fieldset: 'faq', initialValue: 'Frequently asked questions'}),
+    defineField({name: 'faqTitleEmphasis', title: 'Title emphasis', type: 'string', fieldset: 'faq', initialValue: ''}),
+    defineField({name: 'faqSub', title: 'Sub text', type: 'text', rows: 2, fieldset: 'faq', initialValue: ''}),
+    defineField({
+      name: 'faqItems',
+      title: 'Questions',
+      type: 'array',
+      fieldset: 'faq',
+      of: [{
+        type: 'object',
+        name: 'doorsFaqItem',
+        fields: [
+          defineField({name: 'question', title: 'Question', type: 'string', validation: (R) => R.required()}),
+          defineField({name: 'answer', title: 'Answer', type: 'text', rows: 4}),
+        ],
+        preview: {select: {title: 'question'}},
+      }],
+      initialValue: [
+        faqItem('Should I repair or replace my door?', 'Many door problems can be fixed without a new door. We look at the slab, frame, and hardware and recommend the option that will hold up.'),
+        faqItem('Why does my door stick or not close?', 'Worn hinges, misalignment, swollen wood, and a shifted frame are the usual causes. An adjustment fixes many of them. A damaged frame or jamb may need repair or replacement.'),
+        faqItem('Can you repair a rotten door frame?', 'Often, yes, when the rot is local. If the frame, jamb, or threshold is too far gone, we replace that part instead of the whole door.'),
+        faqItem('Do you offer free estimates?', 'Yes. Send a short description and photos, and we will reply. If the door needs a look on site, we arrange that at no cost within our Victoria service area.'),
+        faqItem('Is the work covered by a warranty?', 'Yes. Door repair and installation include a 6-month workmanship warranty. If something we did fails in that period, we come back and fix it. Warranties from the door or hardware manufacturer are separate and depend on the product.'),
+      ],
+    }),
 
     defineField({name: 'estimateEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'estimate', initialValue: 'Your project starts here'}),
     defineField({name: 'estimateTitle', title: 'Title', type: 'string', fieldset: 'estimate', initialValue: 'Let’s talk doors.'}),
@@ -146,10 +331,10 @@ export default defineType({
     defineField({name: 'emergencyCtaLabel', title: 'Emergency button', type: 'string', fieldset: 'repairs', initialValue: 'Request assistance'}),
     defineField({name: 'emergencyService', title: 'Emergency service name', type: 'string', fieldset: 'repairs', initialValue: 'Emergency Garage Door Repair'}),
 
-    defineField({name: 'processEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'process', initialValue: 'The Formo approach'}),
-    defineField({name: 'processTitleBefore', title: 'Title — first line', type: 'string', fieldset: 'process', initialValue: 'A clear process.'}),
-    defineField({name: 'processTitleEmphasis', title: 'Title — emphasis', type: 'string', fieldset: 'process', initialValue: 'A considered finish.'}),
-    defineField({name: 'processLead', title: 'Lead', type: 'text', rows: 2, fieldset: 'process', initialValue: 'Renovation experience.\nAttention to every door.'}),
+    defineField({name: 'processEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'process', initialValue: 'Our process'}),
+    defineField({name: 'processTitleBefore', title: 'Title — first line', type: 'string', fieldset: 'process', initialValue: 'Three steps to solve your door issue'}),
+    defineField({name: 'processTitleEmphasis', title: 'Title — emphasis', type: 'string', fieldset: 'process', initialValue: ''}),
+    defineField({name: 'processLead', title: 'Lead', type: 'text', rows: 3, fieldset: 'process', initialValue: ''}),
     defineField({
       name: 'processSteps',
       title: 'Steps',

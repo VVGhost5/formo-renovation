@@ -2,35 +2,28 @@
 import Layout from '../../layouts/Layout.astro'
 import TheNav from '../../components/vue/TheNav.vue'
 import TheFooter from '../../components/TheFooter.astro'
-import SectionContact from '../../components/SectionContact.astro'
-import { serviceInterestForPage } from '../../utils/serviceInterest'
-import DoorsServiceCard from '../../components/DoorsServiceCard.astro'
 import BreadcrumbNav from '../../components/BreadcrumbNav.astro'
 import {
 	getDoorsPage,
 	getSiteSettings,
-	getHomeContact,
 	getHeroContent,
 	DEFAULT_DOORS_PAGE,
 	DEFAULT_SITE_SETTINGS,
-	DEFAULT_HOME_CONTACT,
 	DEFAULT_HERO,
 } from '../../utils/sanity'
-import {doorsCommercialSrc, doorsPatioSrc} from '../../utils/doorsImages'
+import {doorCardImage, doorsPatioSrc} from '../../utils/doorsImages'
 import {bgStyle} from '../../utils/sanity/backgrounds'
 import {buildDoorsPageJsonLd} from '../../utils/structuredData'
 import HeroContactForm from '../../components/HeroContactForm.astro'
 
 let page = DEFAULT_DOORS_PAGE
 let site = DEFAULT_SITE_SETTINGS
-let contact = DEFAULT_HOME_CONTACT
 let homeHero = DEFAULT_HERO
 
 try {
-	;[page, site, contact, homeHero] = await Promise.all([
+	;[page, site, homeHero] = await Promise.all([
 		getDoorsPage(),
 		getSiteSettings(),
-		getHomeContact(),
 		getHeroContent(),
 	])
 } catch (err) {
@@ -40,80 +33,42 @@ try {
 const estimateFormTitle = homeHero.formTitle || DEFAULT_HERO.formTitle
 const estimateFormSubtext = homeHero.formSubtext || DEFAULT_HERO.formSubtext
 
-
-const lines = (value: string) => value.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.length > 0)
 const heroBg = bgStyle(doorsPatioSrc)
-const phoneHref = `tel:${site.phone.replace(/\D/g, '')}`
-const doorServices = [
-	{
-		title: 'Door replacement',
-		description: 'Replace the door on a suitable frame, or replace the door and frame together.',
-		serviceType: 'Door replacement',
-		icon: 'fa-solid fa-door-open',
-		cta: 'Explore replacements',
-		target: 'services',
-	},
-	{
-		title: 'Supply & installation',
-		description: 'We supply and install entry and interior doors, with the scope and materials agreed first.',
-		serviceType: 'Door installation',
-		icon: 'fa-solid fa-box',
-		cta: 'Explore installation',
-		target: 'commercial',
-	},
-	{
-		title: 'Door repairs',
-		description: 'Get help with doors that stick, scrape, will not close, or are difficult to slide.',
-		serviceType: 'Door repair',
-		icon: 'fa-solid fa-wrench',
-		cta: 'Explore repairs',
-		target: 'repairs',
-	},
-]
-const cardService = (card: {title: string; description: string}) => ({name: card.title, description: card.description})
-const emergencyDescription = [page.emergencyTitle, page.emergencyLead].filter(Boolean).join(' ')
+const whyIcon = (title: string, index: number) => {
+	if (/warrant/i.test(title)) return 'fa-solid fa-shield-halved'
+	if (/estimate/i.test(title)) return 'fa-solid fa-file-lines'
+	if (/experience|renovation|project/i.test(title)) return 'fa-solid fa-award'
+	return ['fa-solid fa-award', 'fa-solid fa-file-lines', 'fa-solid fa-shield-halved'][index % 3]
+}
+const phoneDigits = site.phone.replace(/\D/g, '')
+const phoneLabel = phoneDigits === '16729958850' || phoneDigits === '6729958850'
+	? '(672) 995-8850'
+	: (site.phone.trim() || '(672) 995-8850')
+const phoneHref = `tel:${phoneDigits || '16729958850'}`
+const warrantyPoint = page.whyPoints.find((point) => /warranty/i.test(point.title))
+const overviewTargetByTitle = new Map(page.overviewItems.map((item) => [item.title, item.id]))
 
 let pageJsonLd: object = buildDoorsPageJsonLd({
 	name: page.seo.title,
 	description: page.seo.description,
-	workTypes: doorServices.map((service) => ({
+	workTypes: page.highlightCards.map((service) => ({
 		name: service.title,
 		description: service.description,
-		serviceType: service.serviceType,
+		serviceType: service.title,
 	})),
-	catalogs: [
-		{
-			name: page.catalogResidentialLabel,
-			serviceType: 'Door installation and replacement',
-			services: page.residentialCards.map(cardService),
-		},
-		{
-			name: page.catalogCommercialLabel,
-			serviceType: 'Door installation and replacement',
-			services: page.commercialCards.map(cardService),
-		},
-		{
-			name: page.catalogRepairsLabel,
-			serviceType: 'Door repair',
-			services: [
-				...page.repairCards.map(cardService),
-				...(page.emergencyService
-					? [{name: page.emergencyService, description: emergencyDescription}]
-					: []),
-			],
-		},
-	],
+	catalogs: [],
 	process: {
-		name: [page.processTitleBefore, page.processTitleEmphasis].filter(Boolean).join(' '),
-		description: page.processLead,
+		name: page.processTitleBefore,
+		description: '',
 		steps: page.processSteps.map((step) => ({name: step.title, description: step.description})),
 	},
+	faqs: page.faqItems,
+	places: page.serviceAreas,
+	warrantyScope: warrantyPoint?.description ?? '',
 })
 if (page.seo.jsonLd) {
 	try { pageJsonLd = JSON.parse(page.seo.jsonLd) } catch {}
 }
-// Intro photo is added here when the asset is ready.
-const introBg = bgStyle(null)
 ---
 
 <Layout title={page.seo.title} description={page.seo.description} jsonLd={pageJsonLd}>
@@ -138,6 +93,7 @@ const introBg = bgStyle(null)
           </h1>
           <hr class="hero-line" />
           <p class="hero-desc">{page.heroSubtitle}</p>
+          <p class="doors-hero-note">Call {phoneLabel} or request a free estimate.</p>
           <div class="hero-actions">
             {phoneHref !== 'tel:' && (
               <a class="btn-outline" href={phoneHref}>
@@ -162,12 +118,12 @@ const introBg = bgStyle(null)
       </div>
     </section>
 
-    <section class="section" aria-labelledby="doors-services-title">
+    <section id="services" class="section" aria-labelledby="doors-services-title">
       <div class="container">
-        <span class="services-eyebrow">Door services</span>
-        <h2 id="doors-services-title">Door services we provide:</h2>
+        <span class="services-eyebrow">Our services</span>
+        <h2 id="doors-services-title">Our door services</h2>
         <ul class="list">
-          {doorServices.map((service) => (
+          {page.highlightCards.map((service) => (
             <li class="item">
               <div class="card">
                 <div class="card-head">
@@ -177,89 +133,79 @@ const introBg = bgStyle(null)
                   <span class="card-title">{service.title}</span>
                 </div>
                 <p>{service.description}</p>
-                <button type="button" class="button" data-scroll-target={service.target}>
-                  {service.cta}
-                  <span aria-hidden="true">→</span>
-                </button>
+                {(overviewTargetByTitle.get(service.title) || service.target) && service.cta && (
+                  <button type="button" class="button" data-scroll-target={overviewTargetByTitle.get(service.title) || service.target}>
+                    {service.cta}
+                    <span aria-hidden="true">→</span>
+                  </button>
+                )}
               </div>
             </li>
           ))}
         </ul>
       </div>
+      {page.overviewItems.length > 0 && (
+        <ul class="about-rows doors-overview">
+          {page.overviewItems.map((item, index) => {
+            const photo = doorCardImage(item.imageKey)
+            return (
+              <li id={item.id} class={`about-row${index % 2 === 1 ? ' reverse' : ''}`}>
+                <div class="about-row-text">
+                  <h3 class="about-row-h3">{item.title}</h3>
+                  {item.description && <p class="about-row-p">{item.description}</p>}
+                  {item.items.length > 0 && (
+                    <ul class="doors-overview-list">
+                      {item.items.map((entry) => <li>{entry}</li>)}
+                    </ul>
+                  )}
+                </div>
+                <div class="about-row-img">
+                  {photo && (
+                    <img width="720" height="437" src={photo.src} alt={photo.alt} loading="lazy" />
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </section>
 
-    <section class="doors-intro" aria-labelledby="doors-intro-title">
-      <div class="doors-intro-bg" style={introBg} aria-hidden="true"></div>
+    <section class="doors-section" id="service-areas" aria-labelledby="doors-areas-title">
       <div class="container">
-        <div class="doors-intro-copy">
-          {page.introEyebrow && <div class="services-eyebrow">{page.introEyebrow}</div>}
-          <h2 id="doors-intro-title" class="doors-intro-title">
-            {page.introTitleBefore}
-            {page.introTitleEmphasis && <em>{page.introTitleEmphasis}</em>}
-          </h2>
-          {page.introBody && <p class="doors-intro-desc">{page.introBody}</p>}
-          <a class="btn-outline-light" href="#hero-form">
-            Request an estimate <span aria-hidden="true">→</span>
-          </a>
+        <div class="doors-wrap">
+          <div class="doors-section-top">
+            <div>
+              {page.areasEyebrow && <span class="services-eyebrow">{page.areasEyebrow}</span>}
+              <h2 id="doors-areas-title">{page.areasTitle}</h2>
+            </div>
+          </div>
+          <ul class="doors-areas">
+            {page.serviceAreas.map((area) => (
+              <li class="doors-area">{area}</li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
 
-    <section class="doors-install doors-section doors-wrap" id="services" aria-labelledby="doors-residential-title">
-      <div class="container">
-      <div class="doors-section-top">
-        <div>
-          <span class="services-eyebrow">{page.residentialEyebrow}</span>
-          <h2 id="doors-residential-title">
-            {page.residentialTitleBefore}<br />
-            <span class="doors-em">{page.residentialTitleEmphasis}</span>
-          </h2>
-        </div>
-        <p>
-          {lines(page.residentialLead).map((line) => <span class="doors-line">{line}</span>)}
-        </p>
-      </div>
-      <ul class="doors-grid" id="residential-services">
-        {page.residentialCards.map((card) => (
-          <li>
-            <DoorsServiceCard
-              title={card.title}
-              description={card.description}
-              imageKey={card.imageKey}
-            />
-          </li>
-        ))}
-      </ul>
-      </div>
-    </section>
-
-    <section class="doors-commercial doors-section" id="commercial" aria-labelledby="doors-commercial-title">
+    <section class="doors-why doors-section" id="why-formo" aria-labelledby="doors-why-title">
       <div class="container">
       <div class="doors-wrap">
-        <div class="doors-commercial-intro">
+        <div class="doors-section-top">
           <div>
-            <span class="services-eyebrow">{page.commercialEyebrow}</span>
-            <h2 id="doors-commercial-title">
-              {page.commercialTitleBefore}<br />
-              <span>{page.commercialTitleEmphasis}</span>
-            </h2>
-            <p>{page.commercialLead}</p>
-            <a class="btn-outline-light" href="#hero">
-              {page.commercialCtaLabel} <span aria-hidden="true">↗</span>
-            </a>
+            <span class="services-eyebrow">{page.whyEyebrow}</span>
+            <h2 id="doors-why-title">{page.whyTitle}</h2>
           </div>
-          <figure>
-            <img src={doorsCommercialSrc} alt={page.commercialImageAlt} width="1536" height="1024" loading="lazy" />
-          </figure>
         </div>
-        <ul class="doors-grid doors-commercial-grid" id="commercial-services">
-          {page.commercialCards.map((card) => (
-            <li>
-              <DoorsServiceCard
-                title={card.title}
-                description={card.description}
-                imageKey={card.imageKey}
-              />
+        <ul class="doors-why-grid">
+          {page.whyPoints.map((point, index) => (
+            <li class="doors-why-card">
+              <span class="doors-why-icon" aria-hidden="true">
+                <i class={whyIcon(point.title, index)}></i>
+              </span>
+              <h3>{point.title}</h3>
+              <p>{point.description}</p>
             </li>
           ))}
         </ul>
@@ -267,86 +213,69 @@ const introBg = bgStyle(null)
       </div>
     </section>
 
-    <section class="doors-repairs doors-section doors-wrap" id="repairs" aria-labelledby="doors-repairs-title">
-      <div class="container">
-      <div class="doors-section-top">
-        <div>
-          <span class="services-eyebrow">{page.repairsEyebrow}</span>
-          <h2 id="doors-repairs-title">
-            {page.repairsTitleBefore}<br />
-            <span class="doors-em">{page.repairsTitleEmphasis}</span>
-          </h2>
-        </div>
-        <p>
-          {lines(page.repairsLead).map((line) => <span class="doors-line">{line}</span>)}
-        </p>
-      </div>
-      <ul class="doors-grid doors-repair-grid" id="repair-services">
-        {page.repairCards.map((card) => (
-          <li>
-            <DoorsServiceCard
-              title={card.title}
-              description={card.description}
-              imageKey={card.imageKey}
-            />
-          </li>
-        ))}
-      </ul>
-      <div class="doors-emergency">
-        <div>
-          <span class="services-eyebrow">{page.emergencyEyebrow}</span>
-          <h3>{page.emergencyTitle}</h3>
-          <p>{page.emergencyLead}</p>
-        </div>
-        <a class="btn-dark" href={phoneHref}>
-          <i class="fa-solid fa-phone" aria-hidden="true"></i>
-          {page.emergencyCtaLabel}
-        </a>
-      </div>
-      </div>
-    </section>
-
-    <section class="doors-process doors-section">
+    <section class="doors-process doors-section" id="process" aria-labelledby="doors-process-title">
       <div class="container">
       <div class="doors-wrap">
         <div class="doors-section-top">
           <div>
             <span class="services-eyebrow">{page.processEyebrow}</span>
-            <h2>
-              {page.processTitleBefore}<br />
-              <span class="doors-em">{page.processTitleEmphasis}</span>
-            </h2>
+            <h2 id="doors-process-title">{page.processTitleBefore}</h2>
           </div>
-          <p>
-            {lines(page.processLead).map((line) => <span class="doors-line">{line}</span>)}
-          </p>
         </div>
-        <ul class="doors-process-grid">
+        <ol class="doors-process-timeline">
           {page.processSteps.map((step, index) => (
             <li>
-              <span>{String(index + 1).padStart(2, '0')}</span>
-              <h3>{step.title}</h3>
-              <p>{step.description}</p>
+              <span class="doors-process-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.description}</p>
+              </div>
             </li>
           ))}
-        </ul>
-        <ul class="doors-proof">
-          {page.proofStats.map((stat) => (
-            <li>
-              <strong>{lines(stat.value).map((line) => <span class="doors-line">{line}</span>)}</strong>
-              <span>{stat.label}</span>
+        </ol>
+      </div>
+      </div>
+    </section>
+
+    {page.faqItems.length > 0 && (
+    <section class="doors-faq doors-section" id="faq" aria-labelledby="doors-faq-title">
+      <div class="container">
+      <div class="doors-wrap">
+        <div class="doors-section-top">
+          <div>
+            <span class="services-eyebrow">{page.faqEyebrow}</span>
+            <h2 id="doors-faq-title">{page.faqTitle}</h2>
+          </div>
+        </div>
+        <ul class="faq-list">
+          {page.faqItems.map((item) => (
+            <li class="faq-item">
+              <button class="faq-q" type="button">
+                <span class="fq-text">{item.question}</span>
+                <div class="fq-icon">+</div>
+              </button>
+              <div class="faq-a">
+                <div class="faq-a-inner">{item.answer}</div>
+              </div>
             </li>
           ))}
-          <li>
-            <a class="doors-text-link" href={page.proofLinkHref}>{page.proofLinkLabel} <span aria-hidden="true">↗</span></a>
-          </li>
         </ul>
       </div>
       </div>
     </section>
+    )}
   </main>
 
-  <SectionContact content={contact} site={site} serviceInterest={serviceInterestForPage({ pageSlug: 'doors', quickName: 'Doors' })} leadPage="services-doors" />
   <TheFooter site={site} />
 </Layout>
 
+<script>
+  document.querySelectorAll('.faq-q').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq-item') as HTMLElement
+      const isOpen = item.classList.contains('open')
+      document.querySelectorAll('.faq-item.open').forEach((openItem) => openItem.classList.remove('open'))
+      if (!isOpen) item.classList.add('open')
+    })
+  })
+</script>
