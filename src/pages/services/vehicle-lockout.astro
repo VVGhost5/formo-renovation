@@ -18,6 +18,12 @@ const PAGE_TITLE = 'Vehicle Lockout Assistance in Victoria, BC | Formo'
 const PAGE_DESCRIPTION =
 	'Keys locked inside your vehicle in Victoria, BC? Call FORMO or request a callback to check availability and get a quote. We\'ll confirm the price and estimated arrival time before you agree to the visit.'
 
+const SERVICE_SCOPE =
+	'This service only unlocks a vehicle when the keys are locked inside. It does not include key cutting, rekeying, lock repair, or new hardware.'
+
+const SERVICE_TERMS =
+	'Photo ID and proof you are authorized to access the vehicle, such as registration or insurance, are required before unlocking. The price and estimated arrival time are confirmed before you agree to the visit. You can decline before a technician is dispatched.'
+
 const HERO_SUBTITLE =
 	'Keys locked inside your vehicle? Call FORMO or request a callback to check availability and get a quote. We\'ll confirm the price and estimated arrival time before you agree to the visit. Please have a photo ID and proof that you\'re authorized to access the vehicle.'
 
@@ -95,9 +101,11 @@ const heroBg = `${bgStyle(vehicleLockoutPhoto.heroSrc)}; background-position: ${
 const pageJsonLd = buildVehicleLockoutPageJsonLd({
 	name: PAGE_TITLE,
 	description: PAGE_DESCRIPTION,
+	serviceDescription: `${PAGE_DESCRIPTION} ${SERVICE_SCOPE}`,
+	termsOfService: SERVICE_TERMS,
 	telephone: site.phone,
 	process: {
-		name: 'How vehicle lockout assistance works',
+		name: 'How a lockout visit works',
 		steps: PROCESS_STEPS.map((step) => ({name: step.title, description: step.description})),
 	},
 	faqs: FAQ_ITEMS,

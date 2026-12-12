@@ -476,6 +476,8 @@ function serviceOffer(service: {name: string; description: string}, serviceType:
 export function buildVehicleLockoutPageJsonLd(opts: {
 	name: string
 	description: string
+	serviceDescription?: string
+	termsOfService?: string
 	telephone?: string
 	process: DoorsProcessLd
 	faqs: DoorsFaqLd[]
@@ -486,6 +488,7 @@ export function buildVehicleLockoutPageJsonLd(opts: {
 	const serviceId = `${pageUrl}#service`
 	const breadcrumbId = `${pageUrl}#breadcrumb`
 	const processId = `${pageUrl}#process`
+	const faqId = `${pageUrl}#faq`
 	const digits = (opts.telephone ?? '16729958850').replace(/\D/g, '')
 	const telephone = `+${digits.length === 10 ? `1${digits}` : digits}`
 	const steps = uniqueServices(opts.process.steps ?? []).filter((step) => step.description)
@@ -497,6 +500,13 @@ export function buildVehicleLockoutPageJsonLd(opts: {
 		.filter((place) => place && !place.startsWith('+'))
 		.filter((place, index, all) => all.indexOf(place) === index)
 		.map((name) => ({'@type': 'Place', name}))
+	const areaServed = [...AREA_SERVED, ...places]
+	const serviceDescription = schemaText(opts.serviceDescription) || schemaText(opts.description)
+	const termsOfService = schemaText(opts.termsOfService)
+	const hasPart = [
+		...(steps.length ? [{'@id': processId}] : []),
+		...(faqs.length ? [{'@id': faqId}] : []),
+	]
 
 	return {
 		'@context': 'https://schema.org',
@@ -512,6 +522,7 @@ export function buildVehicleLockoutPageJsonLd(opts: {
 				about: {'@id': serviceId},
 				breadcrumb: {'@id': breadcrumbId},
 				mainEntity: {'@id': serviceId},
+				...(hasPart.length ? {hasPart} : {}),
 			},
 			{
 				'@type': 'BreadcrumbList',
@@ -528,37 +539,37 @@ export function buildVehicleLockoutPageJsonLd(opts: {
 				name: 'Vehicle Lockout Assistance',
 				serviceType: 'Vehicle lockout assistance',
 				url: pageUrl,
-				description: schemaText(opts.description),
+				description: serviceDescription,
+				...(termsOfService ? {termsOfService} : {}),
 				provider: organizationRef(),
-				areaServed: [
+				mainEntityOfPage: {'@id': pageId},
+				areaServed,
+				availableChannel: [
 					{
-						'@type': 'City',
-						name: 'Victoria',
-						containedInPlace: {
-							'@type': 'AdministrativeArea',
-							name: 'British Columbia',
+						'@type': 'ServiceChannel',
+						name: 'Phone',
+						servicePhone: {
+							'@type': 'ContactPoint',
+							telephone,
+							contactType: 'customer service',
+							areaServed: 'CA',
+							availableLanguage: 'en',
 						},
+						serviceUrl: pageUrl,
 					},
-					...places,
+					{
+						'@type': 'ServiceChannel',
+						name: 'Request a callback',
+						serviceUrl: `${pageUrl}#vl-form`,
+					},
 				],
-				availableChannel: {
-					'@type': 'ServiceChannel',
-					servicePhone: {
-						'@type': 'ContactPoint',
-						telephone,
-						contactType: 'customer service',
-						areaServed: 'CA',
-						availableLanguage: 'en',
-					},
-					serviceUrl: pageUrl,
-				},
 			},
 			...(steps.length
 				? [
 						{
 							'@type': 'HowTo',
 							'@id': processId,
-							name: schemaText(opts.process.name) || 'How vehicle lockout assistance works',
+							name: schemaText(opts.process.name) || 'How a lockout visit works',
 							...(schemaText(opts.process.description) ? {description: schemaText(opts.process.description)} : {}),
 							about: {'@id': serviceId},
 							isPartOf: {'@id': pageId},
@@ -575,8 +586,8 @@ export function buildVehicleLockoutPageJsonLd(opts: {
 				? [
 						{
 							'@type': 'FAQPage',
-							'@id': `${pageUrl}#faq`,
-							url: `${pageUrl}#faq`,
+							'@id': faqId,
+							url: faqId,
 							isPartOf: {'@id': pageId},
 							mainEntity: faqs.map((item) => ({
 								'@type': 'Question',
