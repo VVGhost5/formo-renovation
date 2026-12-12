@@ -19,7 +19,7 @@ import {
 } from '../utils/sanity'
 import {bgStyle} from '../utils/sanity/backgrounds'
 import {buildServicesCollectionJsonLd} from '../utils/structuredData'
-import {doorCardImage} from '../utils/doorsImages'
+import {doorServicePhoto, vehicleLockoutPhoto} from '../utils/servicePhotos'
 import {orderServicesDirectory, type ServiceOrderRef} from '../utils/sanity/serviceOrder'
 
 let page = DEFAULT_SERVICES_PAGE
@@ -43,7 +43,6 @@ try {
 }
 
 const entries = orderServicesDirectory(services, serviceOrder)
-const doorsTeaser = doorCardImage('front-entry')
 
 const heroBg = bgStyle(page.heroImageUrl)
 const processBg = bgStyle(page.processHeroBackgroundUrl)
@@ -181,9 +180,7 @@ if (!pageJsonLd) {
     {entries.map((entry, i) => entry.kind === 'doors' ? (
       <div class={`svc-block${i % 2 !== 0 ? ' flip' : ''}`} id="svc-doors">
         <div class="svc-img-col">
-          {doorsTeaser && (
-            <img width="720" height="540" src={doorsTeaser.src} alt={doorsTeaser.alt} loading="lazy" />
-          )}
+          <img width="720" height="540" src={doorServicePhoto.src} alt={doorServicePhoto.alt} style={`object-position: ${doorServicePhoto.listPosition}`} loading="lazy" />
           <div class="svc-img-badge">
             <span class="svc-img-badge-icon"><i class="fa-solid fa-door-open"></i></span>
             <span class="svc-img-badge-text">Door installation & repair</span>
@@ -205,8 +202,9 @@ if (!pageJsonLd) {
       </div>
     ) : entry.kind === 'vehicle-lockout' ? (
       <div class={`svc-block${i % 2 !== 0 ? ' flip' : ''}`} id="svc-vehicle-lockout">
-        <div class="svc-img-col svc-img-col--icon-only">
-          <div class="svc-img-badge svc-img-badge--standalone">
+        <div class="svc-img-col">
+          <img width="720" height="540" src={vehicleLockoutPhoto.src} alt={vehicleLockoutPhoto.alt} style={`object-position: ${vehicleLockoutPhoto.listPosition}`} loading="lazy" />
+          <div class="svc-img-badge">
             <span class="svc-img-badge-icon"><i class="fa-solid fa-car"></i></span>
             <span class="svc-img-badge-text">Mobile lockout assistance</span>
           </div>

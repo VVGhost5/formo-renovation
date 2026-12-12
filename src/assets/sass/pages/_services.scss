@@ -513,14 +513,3 @@
   .faq-grid { grid-template-columns: 1fr; gap: 40px; }
 }
 
-.svc-img-col.svc-img-col--icon-only {
-  background: var(--numbers-bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 240px;
-}
-
-.svc-img-badge--standalone {
-  position: static;
-}

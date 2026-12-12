@@ -2,17 +2,18 @@
 import FormPrivacyNote from './FormPrivacyNote.astro'
 import FieldLabel from './FieldLabel.astro'
 import { DEFAULT_FORM_PRIVACY_NOTICE } from '../utils/formPrivacyNotice'
+import { vehicleYearChoices } from '../utils/formValidation'
 
 interface Props {
 	formPrivacyNotice?: string
 }
 
 const { formPrivacyNotice = DEFAULT_FORM_PRIVACY_NOTICE } = Astro.props
+const vehicleYears = vehicleYearChoices()
 ---
 
 <div class="hero-form-overlay">
   <div class="hfo-title">Request a callback</div>
-  <p class="hfo-sub">Tell us where you are and what you drive. We'll confirm availability and the price before you agree to a visit.</p>
   <form id="vl-form" class="hfo-fields" novalidate>
     <input type="hidden" name="formType" value="request-vehicle-lockout" />
     <div class="hfo-fg" data-field="name">
@@ -37,9 +38,14 @@ const { formPrivacyNotice = DEFAULT_FORM_PRIVACY_NOTICE } = Astro.props
       <FieldLabel htmlFor="vl-make-model" text="Vehicle make and model" required />
       <input id="vl-make-model" name="vehicleMakeModel" type="text" placeholder="e.g. Toyota Camry" maxlength="100" />
     </div>
-    <div class="hfo-fg" data-field="vehicleYear">
+    <div class="hfo-fg">
       <FieldLabel htmlFor="vl-year" text="Year (optional)" />
-      <input id="vl-year" name="vehicleYear" type="text" inputmode="numeric" placeholder="e.g. 2019" maxlength="4" />
+      <select id="vl-year" name="vehicleYear">
+        <option value="">Select a year</option>
+        {vehicleYears.map((year) => (
+          <option value={year}>{year}</option>
+        ))}
+      </select>
     </div>
     <div class="hfo-fg" data-field="comment">
       <FieldLabel htmlFor="vl-comment" text="Comment (optional)" />
@@ -85,7 +91,7 @@ const { formPrivacyNotice = DEFAULT_FORM_PRIVACY_NOTICE } = Astro.props
     const phone = (document.getElementById('vl-phone') as HTMLInputElement)?.value ?? ''
     const location = (document.getElementById('vl-location') as HTMLInputElement)?.value ?? ''
     const vehicleMakeModel = (document.getElementById('vl-make-model') as HTMLInputElement)?.value ?? ''
-    const vehicleYear = (document.getElementById('vl-year') as HTMLInputElement)?.value ?? ''
+    const vehicleYear = (document.getElementById('vl-year') as HTMLSelectElement)?.value ?? ''
     const comment = (document.getElementById('vl-comment') as HTMLTextAreaElement)?.value ?? ''
     const authorized = (document.getElementById('vl-authorized') as HTMLInputElement)?.checked ?? false
 
@@ -94,7 +100,6 @@ const { formPrivacyNotice = DEFAULT_FORM_PRIVACY_NOTICE } = Astro.props
       phone,
       location,
       vehicleMakeModel,
-      vehicleYear,
       comment,
       authorized,
     })
@@ -104,7 +109,6 @@ const { formPrivacyNotice = DEFAULT_FORM_PRIVACY_NOTICE } = Astro.props
         phone: form.querySelector('[data-field="phone"]') as HTMLElement,
         location: form.querySelector('[data-field="location"]') as HTMLElement,
         vehicleMakeModel: form.querySelector('[data-field="vehicleMakeModel"]') as HTMLElement,
-        vehicleYear: form.querySelector('[data-field="vehicleYear"]') as HTMLElement,
         comment: form.querySelector('[data-field="comment"]') as HTMLElement,
         authorized: form.querySelector('[data-field="authorized"]') as HTMLElement,
       },

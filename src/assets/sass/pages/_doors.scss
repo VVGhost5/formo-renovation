@@ -37,15 +37,6 @@
     font-size: 0.9375rem;
     line-height: 1.6;
 
-    a {
-      color: #fff;
-      text-decoration: underline;
-      text-underline-offset: 0.18em;
-
-      &:hover { color: #f3e6d4; }
-    }
-
-    & + & { margin-top: -14px; }
   }
   img { display: block; width: 100%; object-fit: cover; }
 
@@ -467,6 +458,15 @@
 .doors-page #faq.doors-section {
   padding-inline: 0;
   background: var(--doors-bg);
+
+  .faq-a-inner a {
+    color: var(--doors-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+
+    &:hover { color: var(--gold); }
+  }
 }
 
 .doors-page .doors-intro {

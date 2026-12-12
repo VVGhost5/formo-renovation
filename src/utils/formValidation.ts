@@ -16,7 +16,6 @@ export const MESSAGES = {
   propertyAddressLimit: 'You have reached the 100 word limit.',
   location: 'Please enter your car location.',
   vehicleMakeModel: 'Please enter the vehicle make and model.',
-  vehicleYear: 'Enter a 4-digit year (e.g. 2019).',
   authorization: 'Please confirm that you are authorized to access this vehicle.',
   phoneRequired: 'Please enter your phone number.',
 } as const
@@ -223,12 +222,27 @@ export function bindOptionalMessageField(
   bindFieldValidation(field, container, validateOptionalMessage, errorClass)
 }
 
+/** Inclusive model years: this year back through 100 years ago. Newest first. */
+export function vehicleYearChoices(now = new Date()): number[] {
+  const current = now.getFullYear()
+  const oldest = current - 100
+  const years: number[] = []
+  for (let year = current; year >= oldest; year--) years.push(year)
+  return years
+}
+
+/** Keep a chosen year only when it is one of the select options. */
+export function normalizeVehicleYear(value: string, now = new Date()): string {
+  const year = value.trim()
+  if (!year) return ''
+  return vehicleYearChoices(now).some((choice) => String(choice) === year) ? year : ''
+}
+
 export function validateVehicleLockoutFields(values: {
   name: string
   phone: string
   location: string
   vehicleMakeModel: string
-  vehicleYear?: string
   comment?: string
   authorized: boolean
 }): FieldErrors {
@@ -241,9 +255,6 @@ export function validateVehicleLockoutFields(values: {
 
   if (!isRequired(values.location)) errors.location = MESSAGES.location
   if (!isRequired(values.vehicleMakeModel)) errors.vehicleMakeModel = MESSAGES.vehicleMakeModel
-
-  const year = values.vehicleYear?.trim() ?? ''
-  if (year && !/^\d{4}$/.test(year)) errors.vehicleYear = MESSAGES.vehicleYear
 
   const commentError = validateOptionalMessage(values.comment ?? '')
   if (commentError) errors.comment = commentError

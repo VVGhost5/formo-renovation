@@ -32,6 +32,7 @@ import {
 	DEFAULT_PAGE_SEO,
 } from '../utils/sanity'
 import {buildOrganizationJsonLd, ORG_ID, WEBSITE_ID, BRAND_NAME} from '../utils/structuredData'
+import {withStaticServiceCards} from '../utils/servicePhotos'
 
 let home = {
 	hero: DEFAULT_HERO,
@@ -162,7 +163,7 @@ if (pageMeta.jsonLd) {
 
   {home.hero.isShowed && <SectionHero hero={home.hero} formPrivacyNotice={home.site.formPrivacyNotice} />}
   {home.numbers.isShowed && <SectionNumbers content={home.numbers} />}
-  {home.services.isShowed && <SectionServices content={home.services} />}
+  {home.services.isShowed && <SectionServices content={withStaticServiceCards(home.services)} />}
   {home.about.isShowed && <SectionAbout content={home.about} />}
   {home.portfolio.isShowed && <SectionPortfolio content={home.portfolio} />}
   {home.process.isShowed && <SectionProcess content={home.process} />}

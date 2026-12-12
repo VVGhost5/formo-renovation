@@ -11,6 +11,8 @@ import {
 	DEFAULT_SITE_SETTINGS,
 } from '../../utils/sanity'
 import {buildVehicleLockoutPageJsonLd} from '../../utils/structuredData'
+import {bgStyle} from '../../utils/sanity/backgrounds'
+import {vehicleLockoutPhoto} from '../../utils/servicePhotos'
 
 const PAGE_TITLE = 'Vehicle Lockout Assistance in Victoria, BC | Formo'
 const PAGE_DESCRIPTION =
@@ -88,6 +90,7 @@ const phoneLabel = phoneDigits === '16729958850' || phoneDigits === '6729958850'
 	? '(672) 995-8850'
 	: (site.phone.trim() || '(672) 995-8850')
 const phoneHref = `tel:${phoneDigits || '16729958850'}`
+const heroBg = `${bgStyle(vehicleLockoutPhoto.heroSrc)}; background-position: ${vehicleLockoutPhoto.heroPosition}`
 
 const pageJsonLd = buildVehicleLockoutPageJsonLd({
 	name: PAGE_TITLE,
@@ -107,7 +110,7 @@ const pageJsonLd = buildVehicleLockoutPageJsonLd({
 
   <main class="doors-page vl-page" id="main">
     <section id="hero" class="hero svc-page-hero" aria-labelledby="vl-hero-title">
-      <div class="hero-bg-img" aria-hidden="true"></div>
+      <div class="hero-bg-img" style={heroBg} aria-hidden="true"></div>
       <BreadcrumbNav items={[{ label: 'Services', href: '/services/' }, { label: 'Vehicle Lockout Assistance' }]} />
       <div class="container">
         <div class="hero-content">

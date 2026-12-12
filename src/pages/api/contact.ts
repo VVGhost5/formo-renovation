@@ -9,6 +9,7 @@ import {
   validateOptionalMessage,
   validateOptionalPropertyAddress,
   validatePhoneField,
+  normalizeVehicleYear,
   validateVehicleLockoutFields,
 } from '../../utils/formValidation'
 import { reportHttpError } from '../../utils/monitoring'
@@ -179,7 +180,6 @@ function validateSubmission(formType: string, fields: Record<string, string>): s
       phone,
       location: fields['Your car location'] ?? '',
       vehicleMakeModel: fields['Vehicle Make & Model'] ?? '',
-      vehicleYear: fields['Vehicle Year'] ?? '',
       comment: fields.Comment ?? '',
       authorized: (fields['Authorized to Access'] ?? '').toLowerCase() === 'confirmed',
     })
@@ -277,6 +277,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
       status: 400,
       headers: { 'Content-Type': 'application/json' },
     })
+  }
+
+  if (formType === 'request-vehicle-lockout') {
+    const year = normalizeVehicleYear(rawFields['Vehicle Year'] ?? '')
+    if (year) rawFields['Vehicle Year'] = year
+    else delete rawFields['Vehicle Year']
   }
 
   const validationError = validateSubmission(formType, rawFields)

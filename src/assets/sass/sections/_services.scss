@@ -32,6 +32,8 @@
   gap: 10px;
   margin-top: 28px;
 
+  &--wide { grid-template-columns: repeat(4, 1fr); }
+
   > li {
     display: flex;
     min-width: 0;
@@ -94,6 +96,7 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 12px;
   }
+  .services-row--wide { grid-template-columns: repeat(4, 1fr); }
   .svc-card { aspect-ratio: 3/4; }
   .svc-card img { object-position: center 25%; }
   .svc-card-name { font-size: 14px; font-weight: 600; }
