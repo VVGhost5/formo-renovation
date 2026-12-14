@@ -202,7 +202,7 @@ export default defineType({
     }),
 
     defineField({name: 'areasEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'areas', initialValue: 'Service area'}),
-    defineField({name: 'areasTitle', title: 'Title', type: 'string', fieldset: 'areas', initialValue: 'Door repair across Victoria and Vancouver Island'}),
+    defineField({name: 'areasTitle', title: 'Title', type: 'string', fieldset: 'areas', initialValue: 'Greater Victoria, BC'}),
     defineField({
       name: 'areasBody',
       title: 'Body',
@@ -217,7 +217,7 @@ export default defineType({
       type: 'array',
       of: [{type: 'string'}],
       fieldset: 'areas',
-      initialValue: ['Sooke', 'Duncan', 'Sidney', 'Colwood', 'Oak Bay', 'Langford', 'Mill Bay', 'Victoria', 'View Royal', 'Cobble Hill', 'Cordova Bay', 'Saanich Core', 'Brentwood Bay', 'North Saanich', 'Shawnigan Lake', 'Central Saanich', 'Esquimalt', 'Metchosin', 'Royal Oak'],
+      initialValue: ['Victoria', 'Langford', 'Colwood', 'Saanich', 'View Royal', 'Esquimalt', 'Oak Bay'],
     }),
 
     defineField({name: 'whyEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'why', initialValue: 'Why Formo'}),

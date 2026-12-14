@@ -25,7 +25,7 @@ const vehicleYears = vehicleYearChoices()
       <input id="vl-phone" name="Phone" type="tel" data-phone-mask placeholder="+1 (250) 000-0000" autocomplete="tel" />
     </div>
     <div class="hfo-fg" data-field="location">
-      <FieldLabel htmlFor="vl-location" text="Your car location" required />
+      <FieldLabel htmlFor="vl-location" text="Vehicle location" required />
       <input
         id="vl-location"
         name="location"
@@ -127,7 +127,7 @@ const vehicleYears = vehicleYearChoices()
       formType: 'request-vehicle-lockout',
       Name: name.trim(),
       Phone: phone.trim(),
-      'Your car location': location.trim(),
+      'Vehicle location': location.trim(),
       'Vehicle Make & Model': vehicleMakeModel.trim(),
       'Authorized to Access': 'confirmed',
       Timestamp: new Date().toISOString(),

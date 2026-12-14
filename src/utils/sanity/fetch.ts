@@ -1080,10 +1080,23 @@ function mapDoorsOverview(raw: unknown, fallback: DoorsOverviewItem[]): DoorsOve
 	return items
 }
 
+const LEGACY_SERVICE_AREAS = [
+	'Colwood',
+	'Langford',
+	'Victoria',
+	'Saanich Core',
+	'North Saanich',
+	'Central Saanich',
+]
+
 function mapDoorsAreas(raw: unknown, fallback: string[]): string[] {
 	if (!Array.isArray(raw) || raw.length === 0) return fallback
 	const areas = raw.map((item) => str(typeof item === 'string' ? item : '')).filter(Boolean)
-	return areas.length ? areas : fallback
+	if (!areas.length) return fallback
+	const legacy = [...LEGACY_SERVICE_AREAS].sort().join('\0')
+	const current = [...areas].sort().join('\0')
+	if (current === legacy) return fallback
+	return areas
 }
 
 function mapDoorsFaqs(raw: unknown, fallback: FaqItem[]): FaqItem[] {
@@ -1125,6 +1138,7 @@ const LEGACY_DOORS_COPY: Record<string, string> = {
 	'Doors that stick, scrape or let in drafts? We repair, supply and install doors across Greater Victoria. Call (672) 995-8850 or request an estimate online.':
 		DEFAULT_DOORS_PAGE.heroSubtitle,
 	'Three steps to solve your door issue.': DEFAULT_DOORS_PAGE.processTitleBefore,
+	'Door repair across Victoria and Vancouver Island': DEFAULT_DOORS_PAGE.areasTitle,
 }
 
 function currentDoorsCopy(value: string, fallback: string) {
@@ -1155,7 +1169,7 @@ export function mapDoorsPage(doc: Record<string, unknown> | null): DoorsPageCont
 		overviewTitle: str(d.overviewTitle, fallback.overviewTitle),
 		overviewItems: mapDoorsOverview(d.overviewItems, fallback.overviewItems),
 		areasEyebrow: str(d.areasEyebrow, fallback.areasEyebrow),
-		areasTitle: str(d.areasTitle, fallback.areasTitle),
+		areasTitle: currentDoorsCopy(str(d.areasTitle, fallback.areasTitle), fallback.areasTitle),
 		areasBody: str(d.areasBody, fallback.areasBody),
 		serviceAreas: mapDoorsAreas(d.serviceAreas, fallback.serviceAreas),
 		whyEyebrow: str(d.whyEyebrow, fallback.whyEyebrow),

@@ -70,7 +70,7 @@ const socials = [
         </li>
         <li class="fc-item">
           <span class="fc-icon"><i class="fa-solid fa-location-dot"></i></span>
-          <div class="fc-text">{site.serviceArea}, {site.serviceAreaNote}</div>
+          <div class="fc-text">{site.serviceArea}{site.serviceAreaNote ? `, ${site.serviceAreaNote}` : ''}</div>
         </li>
         <li class="fc-item">
           <span class="fc-icon"><i class="fa-regular fa-clock"></i></span>

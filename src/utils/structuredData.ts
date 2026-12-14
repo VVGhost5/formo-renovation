@@ -1,5 +1,7 @@
 /** Shared Schema.org helpers for Formo Renovations */
 
+import {SERVICE_AREA_NAMES} from './sanity/defaults'
+
 export const SITE_URL = 'https://formorenovations.com'
 export const ORG_ID = `${SITE_URL}/#organization`
 export const WEBSITE_ID = `${SITE_URL}/#website`
@@ -28,17 +30,13 @@ export type OrganizationJsonLd = {
  * Service area only. Formo has no public office, so the business entity
  * has no PostalAddress and no premises coordinates — only areaServed.
  */
-const AREA_SERVED = [
-	{
-		'@type': 'City',
-		name: 'Victoria',
-		sameAs: 'https://en.wikipedia.org/wiki/Victoria,_British_Columbia',
-	},
-	{
-		'@type': 'AdministrativeArea',
-		name: 'Vancouver Island',
-	},
-]
+const AREA_SERVED = SERVICE_AREA_NAMES.map((name) => ({
+	'@type': 'City' as const,
+	name,
+	...(name === 'Victoria'
+		? {sameAs: 'https://en.wikipedia.org/wiki/Victoria,_British_Columbia'}
+		: {}),
+}))
 
 function isSchemaType(value: unknown, type: string): boolean {
 	return Boolean(value && typeof value === 'object' && (value as Record<string, unknown>)['@type'] === type)
@@ -160,14 +158,7 @@ export function buildServiceJsonLd(opts: {
 		serviceType: opts.serviceType,
 		...(opts.description ? {description: opts.description} : {}),
 		provider: organizationRef(),
-		areaServed: {
-			'@type': 'City',
-			name: 'Victoria',
-			containedInPlace: {
-				'@type': 'AdministrativeArea',
-				name: 'British Columbia',
-			},
-		},
+		areaServed: AREA_SERVED,
 		url,
 	}
 }
@@ -500,7 +491,7 @@ export function buildVehicleLockoutPageJsonLd(opts: {
 		.filter((place) => place && !place.startsWith('+'))
 		.filter((place, index, all) => all.indexOf(place) === index)
 		.map((name) => ({'@type': 'Place', name}))
-	const areaServed = [...AREA_SERVED, ...places]
+	const areaServed = places.length ? places : AREA_SERVED
 	const serviceDescription = schemaText(opts.serviceDescription) || schemaText(opts.description)
 	const termsOfService = schemaText(opts.termsOfService)
 	const hasPart = [
@@ -670,7 +661,7 @@ export function buildDoorsPageJsonLd(opts: {
 		.filter((place) => place && !place.startsWith('+'))
 		.filter((place, index, all) => all.indexOf(place) === index)
 		.map((name) => ({'@type': 'Place', name}))
-	const areaServed = [...AREA_SERVED, ...places]
+	const areaServed = places.length ? places : AREA_SERVED
 
 	return {
 		'@context': 'https://schema.org',

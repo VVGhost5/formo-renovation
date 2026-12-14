@@ -103,7 +103,7 @@ const pageJsonLd = buildPrivacyPageJsonLd()
       <h2>9. Contact</h2>
       <p>
         Formo Renovations<br />
-        {site.serviceArea}, {site.serviceAreaNote}<br />
+        {site.serviceArea}{site.serviceAreaNote ? `, ${site.serviceAreaNote}` : ''}<br />
         <a href={`mailto:${site.email}`}>{site.email}</a><br />
         <a href={`tel:${site.phone.replace(/\D/g, '')}`}>{site.phone}</a>
       </p>

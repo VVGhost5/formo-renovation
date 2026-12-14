@@ -178,7 +178,7 @@ function validateSubmission(formType: string, fields: Record<string, string>): s
     const errors = validateVehicleLockoutFields({
       name,
       phone,
-      location: fields['Your car location'] ?? '',
+      location: fields['Vehicle location'] ?? '',
       vehicleMakeModel: fields['Vehicle Make & Model'] ?? '',
       comment: fields.Comment ?? '',
       authorized: (fields['Authorized to Access'] ?? '').toLowerCase() === 'confirmed',
