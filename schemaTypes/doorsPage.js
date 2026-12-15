@@ -80,10 +80,10 @@ export default defineType({
       },
     }),
 
-    defineField({name: 'heroEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'hero', initialValue: 'Victoria & Vancouver Island'}),
+    defineField({name: 'heroEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'hero', initialValue: 'Greater Victoria BC'}),
     defineField({name: 'heroTitleBefore', title: 'Title — first line', type: 'string', fieldset: 'hero', initialValue: 'Door Repair & Installation'}),
     defineField({name: 'heroTitleEmphasis', title: 'Title — emphasis line', type: 'string', fieldset: 'hero', initialValue: 'in Victoria, BC'}),
-    defineField({name: 'heroSubtitle', title: 'Subtitle', type: 'text', rows: 3, fieldset: 'hero', initialValue: 'We repair and replace exterior, interior, patio and sliding doors in Victoria, BC, including frames, jambs, locks, rollers and weatherstripping.'}),
+    defineField({name: 'heroSubtitle', title: 'Subtitle', type: 'text', rows: 3, fieldset: 'hero', initialValue: 'We repair and replace exterior, interior, patio and sliding doors in Greater Victoria BC, including frames, jambs, locks, rollers and weatherstripping.'}),
     defineField({name: 'heroPrimaryCtaLabel', title: 'Primary button', type: 'string', fieldset: 'hero', initialValue: 'Get a free estimate'}),
     defineField({name: 'heroSecondaryCtaLabel', title: 'Secondary link', type: 'string', fieldset: 'hero', initialValue: 'Explore doors'}),
     defineField({name: 'heroImageAlt', title: 'Hero image alt', type: 'string', fieldset: 'hero', initialValue: 'Architectural concept: a modern West Coast home with cedar siding and a charcoal entry door'}),

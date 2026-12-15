@@ -397,11 +397,11 @@ export const DEFAULT_DOORS_PAGE: DoorsPageContent = {
 		ogImageUrl: null,
 		jsonLd: '',
 	},
-	heroEyebrow: 'Victoria & Vancouver Island',
+	heroEyebrow: 'Greater Victoria BC',
 	heroTitleBefore: 'Door Repair & Installation',
 	heroTitleEmphasis: 'in Victoria, BC',
 	heroSubtitle:
-		'We repair and replace exterior, interior, patio and sliding doors in Victoria, BC, including frames, jambs, locks, rollers and weatherstripping.',
+		'We repair and replace exterior, interior, patio and sliding doors in Greater Victoria BC, including frames, jambs, locks, rollers and weatherstripping.',
 	heroPrimaryCtaLabel: 'Get a free estimate',
 	heroSecondaryCtaLabel: 'Explore doors',
 	heroImageAlt: 'Patio doors on a Victoria home',

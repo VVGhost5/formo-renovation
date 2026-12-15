@@ -1136,12 +1136,15 @@ const LEGACY_DOORS_COPY: Record<string, string> = {
 		DEFAULT_DOORS_PAGE.seo.description,
 	'Door installation & repair · Victoria, BC': DEFAULT_DOORS_PAGE.heroEyebrow,
 	'Door services · Greater Victoria, BC': DEFAULT_DOORS_PAGE.heroEyebrow,
+	'Victoria & Vancouver Island': DEFAULT_DOORS_PAGE.heroEyebrow,
 	'A better door.': DEFAULT_DOORS_PAGE.heroTitleBefore,
 	'Door repair & replacement.': DEFAULT_DOORS_PAGE.heroTitleBefore,
 	'A better welcome.': DEFAULT_DOORS_PAGE.heroTitleEmphasis,
 	'Made to fit.': DEFAULT_DOORS_PAGE.heroTitleEmphasis,
 	'Thoughtfully chosen. Carefully installed.': DEFAULT_DOORS_PAGE.heroSubtitle,
 	'Doors that stick, scrape or let in drafts? We repair, supply and install doors across Greater Victoria. Call (672) 995-8850 or request an estimate online.':
+		DEFAULT_DOORS_PAGE.heroSubtitle,
+	'We repair and replace exterior, interior, patio and sliding doors in Victoria, BC, including frames, jambs, locks, rollers and weatherstripping.':
 		DEFAULT_DOORS_PAGE.heroSubtitle,
 	'Three steps to solve your door issue.': DEFAULT_DOORS_PAGE.processTitleBefore,
 	'Door repair across Victoria and Vancouver Island': DEFAULT_DOORS_PAGE.areasTitle,
