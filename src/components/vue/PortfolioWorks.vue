@@ -21,7 +21,7 @@ const hideFilters = computed(() => props.hideFilters ?? false)
 
 // ── Types ────────────────────────────────────────────────────────────────────
 interface Spec  { key: string; val: string }
-interface Image { src: string; alt: string }
+interface Image { src: string; alt: string; title?: string }
 
 interface Project {
   id: string
@@ -37,6 +37,8 @@ interface Project {
   gallery: Image[]
   baAfter: string
   baBefore: string
+  baAfterAlt?: string
+  baBeforeAlt?: string
 }
 
 const introEyebrow = computed(() => props.introEyebrow || 'Our Works')
@@ -235,7 +237,7 @@ function displayTags(project: Project): string[] {
             <span class="project-info-label">Location</span>
             <span class="project-info-value">{{ p.location }}</span>
           </div>
-          <div class="project-info-item">
+          <div v-if="p.duration" class="project-info-item">
             <span class="project-info-label">Duration</span>
             <span class="project-info-value">{{ p.duration }}</span>
           </div>
@@ -277,6 +279,7 @@ function displayTags(project: Project): string[] {
                   width="630"
                   height="530"
               />
+              <span v-if="img.title" class="photo-eyebrow">{{ img.title }}</span>
               <div class="gallery-item-overlay">
                 <div class="gallery-zoom-icon">⤢</div>
               </div>
@@ -297,7 +300,7 @@ function displayTags(project: Project): string[] {
                   width="1280"
                   height="420"
                   :src="p.baAfter"
-                  alt="After"
+                  :alt="p.baAfterAlt || 'After'"
               />
               <div
                 class="project-ba-before-layer"
@@ -307,7 +310,7 @@ function displayTags(project: Project): string[] {
                     width="1280"
                     height="420"
                     :src="p.baBefore"
-                    alt="Before"
+                    :alt="p.baBeforeAlt || 'Before'"
                 />
               </div>
               <span class="ba-label-inner before">BEFORE</span>
@@ -340,6 +343,7 @@ function displayTags(project: Project): string[] {
             :src="lbImages[lbIdx]?.src" 
             :alt="lbImages[lbIdx]?.alt" 
         />
+        <span v-if="lbImages[lbIdx]?.title" class="photo-eyebrow">{{ lbImages[lbIdx].title }}</span>
       </div>
       <div class="lb-caption">
         <div class="lb-caption-name">{{ lbProject }}</div>

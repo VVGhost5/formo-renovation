@@ -202,7 +202,7 @@ export default defineType({
     }),
 
     defineField({name: 'areasEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'areas', initialValue: 'Service area'}),
-    defineField({name: 'areasTitle', title: 'Title', type: 'string', fieldset: 'areas', initialValue: 'Door repair across Victoria and Vancouver Island'}),
+    defineField({name: 'areasTitle', title: 'Title', type: 'string', fieldset: 'areas', initialValue: 'Greater Victoria, BC'}),
     defineField({
       name: 'areasBody',
       title: 'Body',
@@ -217,7 +217,7 @@ export default defineType({
       type: 'array',
       of: [{type: 'string'}],
       fieldset: 'areas',
-      initialValue: ['Fairfield', 'Oak Bay', 'Saanich', 'James Bay', 'Esquimalt', 'Langford', 'Colwood', 'Sidney', 'Nanaimo', 'Parksville', 'Comox', '+ surrounding areas'],
+      initialValue: ['Victoria', 'Langford', 'Colwood', 'Saanich', 'View Royal', 'Esquimalt', 'Oak Bay'],
     }),
 
     defineField({name: 'whyEyebrow', title: 'Eyebrow', type: 'string', fieldset: 'why', initialValue: 'Why Formo'}),
@@ -259,6 +259,7 @@ export default defineType({
         faqItem('Can you repair a rotten door frame?', 'Often, yes, when the rot is local. If the frame, jamb, or threshold is too far gone, we replace that part instead of the whole door.'),
         faqItem('Do you offer free estimates?', 'Yes. Send a short description and photos, and we will reply. If the door needs a look on site, we arrange that at no cost within our Victoria service area.'),
         faqItem('Is the work covered by a warranty?', 'Yes. Door repair and installation include a 6-month workmanship warranty. If something we did fails in that period, we come back and fix it. Warranties from the door or hardware manufacturer are separate and depend on the product.'),
+        faqItem('Do you offer emergency opening for building doors?', 'No. We do not provide emergency opening for building doors. For that, look for another service. If your keys are locked inside a vehicle, see Vehicle Lockout Assistance.'),
       ],
     }),
 

@@ -45,6 +45,19 @@ const phoneLabel = phoneDigits === '16729958850' || phoneDigits === '6729958850'
 	? '(672) 995-8850'
 	: (site.phone.trim() || '(672) 995-8850')
 const phoneHref = `tel:${phoneDigits || '16729958850'}`
+const LOCKOUT_FAQ_LABEL = 'Vehicle Lockout Assistance'
+const LOCKOUT_FAQ_HREF = '/services/vehicle-lockout/'
+
+function faqAnswerParts(answer: string): {text: string; href?: string}[] {
+	if (!answer.includes(LOCKOUT_FAQ_LABEL)) return [{text: answer}]
+	const chunks = answer.split(LOCKOUT_FAQ_LABEL)
+	const parts: {text: string; href?: string}[] = []
+	chunks.forEach((chunk, index) => {
+		if (chunk) parts.push({text: chunk})
+		if (index < chunks.length - 1) parts.push({text: LOCKOUT_FAQ_LABEL, href: LOCKOUT_FAQ_HREF})
+	})
+	return parts
+}
 const warrantyPoint = page.whyPoints.find((point) => /warranty/i.test(point.title))
 const overviewTargetByTitle = new Map(page.overviewItems.map((item) => [item.title, item.id]))
 
@@ -255,7 +268,11 @@ if (page.seo.jsonLd) {
                 <div class="fq-icon">+</div>
               </button>
               <div class="faq-a">
-                <div class="faq-a-inner">{item.answer}</div>
+                <div class="faq-a-inner">
+                  {faqAnswerParts(item.answer).map((part) =>
+                    part.href ? <a href={part.href}>{part.text}</a> : part.text,
+                  )}
+                </div>
               </div>
             </li>
           ))}

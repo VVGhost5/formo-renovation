@@ -71,7 +71,7 @@ What is different on dev (all controlled by `PUBLIC_SITE_ENV=dev`, which only th
 | :-------------- | :---------------------------------------------------------------------------------------------------------- |
 | Crawlers        | `robots.txt` is `Disallow: /`, `X-Robots-Tag: noindex...` header on every response, `<meta name="robots">`, no sitemap, no canonical, no `llms.txt`. `scripts/harden-dev-build.mjs` fails the build if any of this is missing. |
 | Brevo / email   | `/api/contact` validates and returns `{ok: true, requestId: "DEV-..."}` without calling Brevo or Sanity. No `BREVO_*` secrets exist on the dev Worker. |
-| Analytics       | Google tag / Ads conversions and Ahrefs scripts are not rendered. Sentry events are tagged `environment=dev`. |
+| Analytics       | Google tag / Ads conversions and Ahrefs scripts are not rendered. They also stay off on localhost and any host other than `formorenovations.com`, including `astro preview`. Sentry events are tagged `environment=dev`. |
 | Content         | Site and reviews form use the Sanity dataset `dev` (`PUBLIC_SANITY_DATASET`).                                |
 
 **Commands**

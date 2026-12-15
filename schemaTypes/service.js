@@ -8,6 +8,7 @@ const PORTFOLIO_CATEGORIES = [
   {title: 'Wardrobe', value: 'wardrobe'},
   {title: 'Bathroom', value: 'bathroom'},
   {title: 'Living Room', value: 'living'},
+  {title: 'Doors', value: 'doors'},
 ]
 
 export default defineType({

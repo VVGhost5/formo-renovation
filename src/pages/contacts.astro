@@ -10,6 +10,7 @@ import {
 	DEFAULT_CONTACTS_PAGE,
 	DEFAULT_SITE_SETTINGS,
 	DEFAULT_PAGE_SEO,
+	SERVICE_AREA_NAMES,
 } from '../utils/sanity'
 import {bgStyle} from '../utils/sanity/backgrounds'
 import {buildContactPageJsonLd} from '../utils/structuredData'
@@ -267,18 +268,9 @@ const waHref = `https://wa.me/${site.whatsapp.replace(/\D/g, '')}`
           Based in Victoria, BC, our team travels across Vancouver Island for the right project. Free on-site consultations are available throughout our full service area — no travel charge for locations within 60 km of Victoria.
         </p>
         <ul class="map-areas">
-          <li class="map-area-tag">Fairfield</li>
-          <li class="map-area-tag">Oak Bay</li>
-          <li class="map-area-tag">Saanich</li>
-          <li class="map-area-tag">James Bay</li>
-          <li class="map-area-tag">Esquimalt</li>
-          <li class="map-area-tag">Langford</li>
-          <li class="map-area-tag">Colwood</li>
-          <li class="map-area-tag">Sidney</li>
-          <li class="map-area-tag">Nanaimo</li>
-          <li class="map-area-tag">Parksville</li>
-          <li class="map-area-tag">Comox</li>
-          <li class="map-area-tag">+ surrounding areas</li>
+          {SERVICE_AREA_NAMES.map((area) => (
+            <li class="map-area-tag">{area}</li>
+          ))}
         </ul>
         <a href="#contact-main" class="map-consult-btn">Book a Free Consultation →</a>
       </div>

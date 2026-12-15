@@ -19,7 +19,7 @@ import {
 } from '../utils/sanity'
 import {bgStyle} from '../utils/sanity/backgrounds'
 import {buildServicesCollectionJsonLd} from '../utils/structuredData'
-import {doorCardImage} from '../utils/doorsImages'
+import {doorServicePhoto, vehicleLockoutPhoto} from '../utils/servicePhotos'
 import {orderServicesDirectory, type ServiceOrderRef} from '../utils/sanity/serviceOrder'
 
 let page = DEFAULT_SERVICES_PAGE
@@ -43,7 +43,6 @@ try {
 }
 
 const entries = orderServicesDirectory(services, serviceOrder)
-const doorsTeaser = doorCardImage('front-entry')
 
 const heroBg = bgStyle(page.heroImageUrl)
 const processBg = bgStyle(page.processHeroBackgroundUrl)
@@ -57,6 +56,8 @@ if (!pageJsonLd) {
 		entries.map((entry) =>
 			entry.kind === 'doors'
 				? { pageSlug: 'doors', quickName: 'Doors', lead: 'Door installation and repair for homes and businesses in Victoria, BC.' }
+				: entry.kind === 'vehicle-lockout'
+				? { pageSlug: 'vehicle-lockout', quickName: 'Vehicle Lockout Assistance', lead: 'Mobile help when your keys are locked inside your vehicle in Victoria, BC.' }
 				: { pageSlug: entry.service.pageSlug, quickName: entry.service.quickName, lead: entry.service.lead },
 		),
 	)
@@ -108,6 +109,17 @@ if (!pageJsonLd) {
             <span class="hqi-arr">→</span>
           </a>
           </li>
+        ) : entry.kind === 'vehicle-lockout' ? (
+          <li>
+          <a href="/services/vehicle-lockout/" class="hero-quick-item">
+            <div class="hqi-icon"><i class="fa-solid fa-car"></i></div>
+            <div class="hqi-body">
+              <div class="hqi-name">Vehicle Lockout</div>
+              <div class="hqi-sub">Keys locked inside</div>
+            </div>
+            <span class="hqi-arr">→</span>
+          </a>
+          </li>
         ) : (
           <li>
           <a href={`/services/${entry.service.pageSlug}/`} class="hero-quick-item">
@@ -141,6 +153,14 @@ if (!pageJsonLd) {
           <div class="sc-count">Service {String(i + 1).padStart(2, '0')}</div>
         </a>
         </li>
+      ) : entry.kind === 'vehicle-lockout' ? (
+        <li class="strip-cell">
+        <a href="/services/vehicle-lockout/">
+          <div class="sc-icon"><i class="fa-solid fa-car"></i></div>
+          <div class="sc-name">Vehicle Lockout</div>
+          <div class="sc-count">Service {String(i + 1).padStart(2, '0')}</div>
+        </a>
+        </li>
       ) : (
         <li class="strip-cell">
         <a href={`/services/${entry.service.pageSlug}/`}>
@@ -160,9 +180,7 @@ if (!pageJsonLd) {
     {entries.map((entry, i) => entry.kind === 'doors' ? (
       <div class={`svc-block${i % 2 !== 0 ? ' flip' : ''}`} id="svc-doors">
         <div class="svc-img-col">
-          {doorsTeaser && (
-            <img width="720" height="540" src={doorsTeaser.src} alt={doorsTeaser.alt} loading="lazy" />
-          )}
+          <img width="720" height="540" src={doorServicePhoto.src} alt={doorServicePhoto.alt} style={`object-position: ${doorServicePhoto.listPosition}`} loading="lazy" />
           <div class="svc-img-badge">
             <span class="svc-img-badge-icon"><i class="fa-solid fa-door-open"></i></span>
             <span class="svc-img-badge-text">Door installation & repair</span>
@@ -170,7 +188,7 @@ if (!pageJsonLd) {
         </div>
         <div class="svc-text-col">
           <div class="svc-num">{String(i + 1).padStart(2, '0')}</div>
-          <div class="svc-eyebrow">Victoria, BC</div>
+          <div class="svc-eyebrow">Greater Victoria BC</div>
           <h2 class="svc-title">Doors</h2>
           <p class="svc-lead">New installations, replacements, and repairs for homes and businesses — from the front entry to commercial and industrial doors.</p>
           <div class="svc-includes-label">What's included</div>
@@ -180,6 +198,23 @@ if (!pageJsonLd) {
             <li>Door repairs</li>
           </ul>
           <a href="/services/doors/" class="svc-cta">Explore Door Services →</a>
+        </div>
+      </div>
+    ) : entry.kind === 'vehicle-lockout' ? (
+      <div class={`svc-block${i % 2 !== 0 ? ' flip' : ''}`} id="svc-vehicle-lockout">
+        <div class="svc-img-col">
+          <img width="720" height="540" src={vehicleLockoutPhoto.src} alt={vehicleLockoutPhoto.alt} style={`object-position: ${vehicleLockoutPhoto.listPosition}`} loading="lazy" />
+          <div class="svc-img-badge">
+            <span class="svc-img-badge-icon"><i class="fa-solid fa-car"></i></span>
+            <span class="svc-img-badge-text">Mobile lockout assistance</span>
+          </div>
+        </div>
+        <div class="svc-text-col">
+          <div class="svc-num">{String(i + 1).padStart(2, '0')}</div>
+          <div class="svc-eyebrow">Greater Victoria BC</div>
+          <h2 class="svc-title">Vehicle Lockout Assistance</h2>
+          <p class="svc-lead">Mobile help when your keys are locked inside your vehicle in Victoria, BC. Contact FORMO to confirm availability and get a quote.</p>
+          <a href="/services/vehicle-lockout/" class="svc-cta">Learn More About Vehicle Lockout →</a>
         </div>
       </div>
     ) : (

@@ -1,3 +1,5 @@
+import { ANALYTICS_HOST } from './siteEnv'
+
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void
@@ -39,7 +41,7 @@ export function trackLeadOnce({ requestId, serviceCategory, formId }: LeadEvent)
     // Private mode can block storage. Still try to send this attempt.
   }
 
-  if (typeof window.gtag !== 'function') return
+  if (location.hostname !== ANALYTICS_HOST || typeof window.gtag !== 'function') return
 
   window.gtag('event', 'generate_lead', {
     service_category: serviceCategory,

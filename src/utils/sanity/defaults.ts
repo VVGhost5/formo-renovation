@@ -24,6 +24,19 @@ import type {
 	ServicePageHeroContent,
 } from './types'
 
+/** Municipalities we serve. Display names only — no province or country suffix. */
+export const SERVICE_AREA_NAMES = [
+	'Victoria',
+	'Langford',
+	'Colwood',
+	'Saanich',
+	'View Royal',
+	'Esquimalt',
+	'Oak Bay',
+] as const
+
+export const SERVICE_AREA_LABEL = SERVICE_AREA_NAMES.join(', ')
+
 export const DEFAULT_HERO: HeroContent = {
 	isShowed: true,
 	locationLabel: '',
@@ -60,7 +73,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsContent = {
 	notificationEmail: '',
 	whatsapp: '',
 	whatsappNote: '',
-	serviceArea: '',
+	serviceArea: SERVICE_AREA_LABEL,
 	serviceAreaNote: '',
 	instagramUrl: '',
 	facebookUrl: '',
@@ -490,23 +503,10 @@ export const DEFAULT_DOORS_PAGE: DoorsPageContent = {
 		},
 	],
 	areasEyebrow: 'Service area',
-	areasTitle: 'Door repair across Victoria and Vancouver Island',
+	areasTitle: 'Greater Victoria, BC',
 	areasBody:
 		'Formo is based in Victoria, BC. Free on-site assessments are available within 60 km of Victoria, with no travel charge. For the right project, the team also travels farther on Vancouver Island.',
-	serviceAreas: [
-		'Fairfield',
-		'Oak Bay',
-		'Saanich',
-		'James Bay',
-		'Esquimalt',
-		'Langford',
-		'Colwood',
-		'Sidney',
-		'Nanaimo',
-		'Parksville',
-		'Comox',
-		'+ surrounding areas',
-	],
+	serviceAreas: [...SERVICE_AREA_NAMES],
 	whyEyebrow: 'Why Formo',
 	whyTitle: 'Why homeowners call Formo for door repair',
 	whyPoints: [
@@ -553,6 +553,11 @@ export const DEFAULT_DOORS_PAGE: DoorsPageContent = {
 			question: 'Is the work covered by a warranty?',
 			answer:
 				'Yes. Door repair and installation include a 6-month workmanship warranty. If something we did fails in that period, we come back and fix it. Warranties from the door or hardware manufacturer are separate and depend on the product.',
+		},
+		{
+			question: 'Do you offer emergency opening for building doors?',
+			answer:
+				'No. We do not provide emergency opening for building doors. For that, look for another service. If your keys are locked inside a vehicle, see Vehicle Lockout Assistance.',
 		},
 	],
 	estimateEyebrow: 'Your project starts here',

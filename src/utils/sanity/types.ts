@@ -94,7 +94,7 @@ export type HomeNumbersContent = {
 	stats: Stat[]
 }
 
-export type ServiceCard = {name: string; imageUrl: string; link?: string}
+export type ServiceCard = {name: string; imageUrl: string; link?: string; imagePosition?: string}
 
 export type HomeServicesContent = {
 	isShowed: boolean
@@ -608,9 +608,11 @@ export type PortfolioProject = {
 	year: string
 	description: string
 	specs: {key: string; val: string}[]
-	gallery: {src: string; alt: string}[]
+	gallery: {src: string; alt: string; title: string}[]
 	baAfter: string
 	baBefore: string
+	baAfterAlt: string
+	baBeforeAlt: string
 }
 
 export type HomePageContent = {

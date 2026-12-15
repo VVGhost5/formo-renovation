@@ -173,8 +173,8 @@ const BEFORE_AFTER_Q = defineQuery(`*[_type == "beforeAfterProject"] | order(${S
 const PORTFOLIO_PROJECTS_Q = defineQuery(`*[_type == "portfolioProject"] | order(${SORT_ORDER} asc, _createdAt asc){
   "id": slug.current, "sortOrder": ${SORT_ORDER}, num, category, name, tags, location, duration, year, description,
   specs[]{ key, val },
-  gallery[]{ alt, asset },
-  beforeImage{ asset, alt }, afterImage{ asset, alt },
+  gallery[]{ alt, title, asset },
+  beforeImage{ asset, alt, title }, afterImage{ asset, alt, title },
   featuredOnHome, homeTag, homeMeta
 }`)
 
@@ -739,20 +739,24 @@ export function mapPortfolioProject(doc: Record<string, unknown>, index: number)
 		year?: string
 		description?: string
 		specs?: {key?: string; val?: string}[]
-		gallery?: {alt?: string; asset?: unknown}[]
-		beforeImage?: unknown
-		afterImage?: unknown
+		gallery?: {alt?: string; title?: string; asset?: unknown}[]
+		beforeImage?: {alt?: string; title?: string}
+		afterImage?: {alt?: string; title?: string}
 	}
 	const gallery = (d.gallery ?? [])
 		.map((g) => {
 			const src = urlForImage(g as never, 1200)
-			return src ? {src, alt: str(g.alt, d.name)} : null
+			if (!src) return null
+			const title = str(g.title)
+			return {src, title, alt: title || str(g.alt, d.name)}
 		})
-		.filter((g): g is {src: string; alt: string} => Boolean(g))
+		.filter((g): g is {src: string; alt: string; title: string} => Boolean(g))
 	const afterImage = urlForImage(d.afterImage as never, 1400)
 	const beforeImage = urlForImage(d.beforeImage as never, 1400)
 	const cover = afterImage ?? gallery[0]?.src ?? null
 	if (!d.name || !cover) return null
+	const imageLabel = (image: {alt?: string; title?: string} | undefined, fallback: string) =>
+		str(image?.title) || str(image?.alt, fallback)
 	return {
 		id: str(d.id, `project-${index + 1}`),
 		num: str(d.num, String(index + 1).padStart(2, '0')),
@@ -766,9 +770,11 @@ export function mapPortfolioProject(doc: Record<string, unknown>, index: number)
 		specs: (d.specs ?? [])
 			.filter((s) => s.key && s.val)
 			.map((s) => ({key: str(s.key), val: str(s.val)})),
-		gallery: gallery.length ? gallery : [{src: cover, alt: d.name}],
+		gallery: gallery.length ? gallery : [{src: cover, alt: d.name, title: ''}],
 		baAfter: afterImage && beforeImage ? afterImage : '',
 		baBefore: afterImage && beforeImage ? beforeImage : '',
+		baAfterAlt: imageLabel(d.afterImage, 'After'),
+		baBeforeAlt: imageLabel(d.beforeImage, 'Before'),
 	}
 }
 
@@ -1080,10 +1086,23 @@ function mapDoorsOverview(raw: unknown, fallback: DoorsOverviewItem[]): DoorsOve
 	return items
 }
 
+const LEGACY_SERVICE_AREAS = [
+	'Colwood',
+	'Langford',
+	'Victoria',
+	'Saanich Core',
+	'North Saanich',
+	'Central Saanich',
+]
+
 function mapDoorsAreas(raw: unknown, fallback: string[]): string[] {
 	if (!Array.isArray(raw) || raw.length === 0) return fallback
 	const areas = raw.map((item) => str(typeof item === 'string' ? item : '')).filter(Boolean)
-	return areas.length ? areas : fallback
+	if (!areas.length) return fallback
+	const legacy = [...LEGACY_SERVICE_AREAS].sort().join('\0')
+	const current = [...areas].sort().join('\0')
+	if (current === legacy) return fallback
+	return areas
 }
 
 function mapDoorsFaqs(raw: unknown, fallback: FaqItem[]): FaqItem[] {
@@ -1125,6 +1144,7 @@ const LEGACY_DOORS_COPY: Record<string, string> = {
 	'Doors that stick, scrape or let in drafts? We repair, supply and install doors across Greater Victoria. Call (672) 995-8850 or request an estimate online.':
 		DEFAULT_DOORS_PAGE.heroSubtitle,
 	'Three steps to solve your door issue.': DEFAULT_DOORS_PAGE.processTitleBefore,
+	'Door repair across Victoria and Vancouver Island': DEFAULT_DOORS_PAGE.areasTitle,
 }
 
 function currentDoorsCopy(value: string, fallback: string) {
@@ -1155,7 +1175,7 @@ export function mapDoorsPage(doc: Record<string, unknown> | null): DoorsPageCont
 		overviewTitle: str(d.overviewTitle, fallback.overviewTitle),
 		overviewItems: mapDoorsOverview(d.overviewItems, fallback.overviewItems),
 		areasEyebrow: str(d.areasEyebrow, fallback.areasEyebrow),
-		areasTitle: str(d.areasTitle, fallback.areasTitle),
+		areasTitle: currentDoorsCopy(str(d.areasTitle, fallback.areasTitle), fallback.areasTitle),
 		areasBody: str(d.areasBody, fallback.areasBody),
 		serviceAreas: mapDoorsAreas(d.serviceAreas, fallback.serviceAreas),
 		whyEyebrow: str(d.whyEyebrow, fallback.whyEyebrow),
