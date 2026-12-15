@@ -5,6 +5,7 @@ export const PORTFOLIO_CATEGORY_OPTIONS = [
 	{title: 'Wardrobe', value: 'wardrobe'},
 	{title: 'Bathroom', value: 'bathroom'},
 	{title: 'Living Room', value: 'living'},
+	{title: 'Doors', value: 'doors'},
 ] as const
 
 export type PortfolioCategory = (typeof PORTFOLIO_CATEGORY_OPTIONS)[number]['value']

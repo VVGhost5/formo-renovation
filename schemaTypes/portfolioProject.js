@@ -26,6 +26,7 @@ export default defineType({
           {title: 'Wardrobe', value: 'wardrobe'},
           {title: 'Bathroom', value: 'bathroom'},
           {title: 'Living Room', value: 'living'},
+          {title: 'Doors', value: 'doors'},
         ],
         layout: 'grid',
       },
@@ -58,7 +59,20 @@ export default defineType({
           name: 'image',
           type: 'image',
           options: {hotspot: true},
-          fields: [defineField({name: 'alt', type: 'string', title: 'Alt text'})],
+          fields: [
+            defineField({
+              name: 'title',
+              title: 'Title',
+              type: 'string',
+              description: 'Shown on the photo. Also used as the image alt text.',
+            }),
+            defineField({
+              name: 'alt',
+              title: 'Alt text',
+              type: 'string',
+              description: 'Used only when Title is empty.',
+            }),
+          ],
         }),
       ],
     }),
@@ -68,6 +82,15 @@ export default defineType({
       type: 'image',
       options: {hotspot: true},
       description: 'Optional. Together with After, shows the before/after slider on the project page.',
+      fields: [
+        defineField({
+          name: 'title',
+          title: 'Title',
+          type: 'string',
+          description: 'Used as the image alt text.',
+        }),
+        defineField({name: 'alt', title: 'Alt text', type: 'string', description: 'Used only when Title is empty.'}),
+      ],
     }),
     defineField({
       name: 'afterImage',
@@ -75,6 +98,15 @@ export default defineType({
       type: 'image',
       options: {hotspot: true},
       description: 'Cover image. If empty, the first gallery photo is used instead.',
+      fields: [
+        defineField({
+          name: 'title',
+          title: 'Title',
+          type: 'string',
+          description: 'Used as the image alt text.',
+        }),
+        defineField({name: 'alt', title: 'Alt text', type: 'string', description: 'Used only when Title is empty.'}),
+      ],
     }),
     defineField({
       name: 'featuredOnHome',

@@ -339,6 +339,20 @@
 
 .project-gallery.has-feature .gallery-item { aspect-ratio: unset; }
 
+.photo-eyebrow {
+  position: absolute; z-index: 2; top: 12px; left: 12px;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+  font-family: var(--font);
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: #fff;
+  background: rgba(14, 8, 3, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+}
+
 .gallery-item-overlay {
   position: absolute; inset: 0;
   background: rgba(14,8,3,0);
@@ -425,11 +439,15 @@
 }
 
 .lb-img-wrap {
-  width: 100%; border-radius: var(--r-md); overflow: hidden;
+  position: relative;
+  width: fit-content; max-width: 100%;
+  margin-inline: auto;
+  border-radius: var(--r-md); overflow: hidden;
   box-shadow: 0 32px 96px rgba(0,0,0,0.6);
 
   img {
-    display: block; width: 100%; max-height: 80vh;
+    display: block; width: auto; height: auto;
+    max-width: 100%; max-height: 80vh;
     object-fit: contain; background: rgba(0,0,0,0.2);
   }
 }
