@@ -2,7 +2,14 @@
 import {sanityClient} from 'sanity:client'
 import {defineQuery} from 'groq'
 import {urlForImage} from './image'
-import {categoryLabel, normalizeCategories, projectMatchesCategory, isPortfolioCategory} from './categories'
+import {
+	categoryLabel,
+	normalizeCategories,
+	projectMatchesCategory,
+	isPortfolioCategory,
+	PORTFOLIO_CATEGORY_OPTIONS,
+	type PortfolioCategory,
+} from './categories'
 import {servicePageSlug, DEFAULT_SERVICE_PORTFOLIO_CATEGORIES} from './serviceSlug'
 import type {ServiceOrderRef} from './serviceOrder'
 import {alignTimingCopy, FORM_RESPONSE_NOTE} from '../responseTimes'
@@ -75,6 +82,15 @@ import type {
 
 const str = (v?: string | null, fallback = '') => (v?.trim() ? v.trim() : fallback)
 const shown = (value: unknown, fallback = true) => (typeof value === 'boolean' ? value : fallback)
+const HERO_LOCATION_EYEBROW = 'Greater Victoria BC'
+const LEGACY_HERO_LOCATIONS = new Set([
+	'Victoria & Vancouver Island',
+	'Victoria & Vancouver Island, BC',
+])
+
+function heroLocationEyebrow(value: string): string {
+	return LEGACY_HERO_LOCATIONS.has(value) ? HERO_LOCATION_EYEBROW : value
+}
 const HIDDEN_SERVICE_META = /starting\s*from/i
 
 // ── Queries ─────────────────────────────────────────────────────────────────
@@ -175,7 +191,7 @@ const PORTFOLIO_PROJECTS_Q = defineQuery(`*[_type == "portfolioProject"] | order
   specs[]{ key, val },
   gallery[]{ alt, title, asset },
   beforeImage{ asset, alt, title }, afterImage{ asset, alt, title },
-  featuredOnHome, homeTag, homeMeta
+  homeMeta, _createdAt
 }`)
 
 const SVC_HERO_Q = defineQuery(`*[_id == "servicesHero"][0]{
@@ -423,7 +439,7 @@ export function mapHero(doc: Record<string, unknown> | null): HeroContent {
 	const alt = str((d.backgroundImage as {alt?: string})?.alt)
 	return {
 		isShowed: shown((d as {isShowed?: boolean}).isShowed, DEFAULT_HERO.isShowed),
-		locationLabel: str(d.locationLabel as string),
+		locationLabel: heroLocationEyebrow(str(d.locationLabel as string)),
 		titleLine1: str(d.titleLine1 as string),
 		description: str(d.description as string),
 		primaryCtaLabel: str(d.primaryCtaLabel as string),
@@ -778,30 +794,60 @@ export function mapPortfolioProject(doc: Record<string, unknown>, index: number)
 	}
 }
 
-export function mapFeaturedSlides(docs: Record<string, unknown>[]): PortfolioSlide[] {
-	return docs
-		.filter((d) => (d as {featuredOnHome?: boolean}).featuredOnHome)
-		.map((doc) => {
-			const d = doc as {
-				homeTag?: string
-				name?: string
-				homeMeta?: string
-				afterImage?: unknown
-				category?: string | string[]
-				gallery?: {asset?: unknown}[]
-			}
-			const imageUrl =
-				urlForImage(d.afterImage as never, 900) ?? urlForImage(d.gallery?.[0] as never, 900)
-			if (!d.name || !imageUrl) return null
-			const firstCategory = normalizeCategories(d.category)[0]
-			return {
-				tag: str(d.homeTag, firstCategory ? categoryLabel(firstCategory) : ''),
-				title: d.name,
-				meta: str(d.homeMeta),
-				imageUrl,
-			}
+function projectYear(value: unknown): number {
+	const year = parseInt(String(value ?? ''), 10)
+	return Number.isFinite(year) && year > 0 ? year : 0
+}
+
+/**
+ * One homepage card per portfolio category: the latest unused project in that
+ * category. Latest is the highest year, then the newest created date.
+ * Categories with no remaining project are skipped.
+ */
+export function latestProjectPerCategory(docs: Record<string, unknown>[]): PortfolioSlide[] {
+	const candidates = docs.flatMap((doc, index) => {
+		const d = doc as {
+			id?: string
+			name?: string
+			homeMeta?: string
+			year?: string
+			_createdAt?: string
+			afterImage?: unknown
+			category?: string | string[]
+			gallery?: {asset?: unknown}[]
+		}
+		const imageUrl =
+			urlForImage(d.afterImage as never, 900) ?? urlForImage(d.gallery?.[0] as never, 900)
+		const categories = normalizeCategories(d.category)
+		if (!d.name || !imageUrl || !categories.length) return []
+		return [{
+			id: str(d.id, `${d.name}-${index}`),
+			name: d.name,
+			meta: str(d.homeMeta),
+			imageUrl,
+			categories,
+			year: projectYear(d.year),
+			createdAt: str(d._createdAt),
+		}]
+	})
+
+	const used = new Set<string>()
+	const slides: PortfolioSlide[] = []
+	for (const option of PORTFOLIO_CATEGORY_OPTIONS) {
+		const category: PortfolioCategory = option.value
+		const pick = candidates
+			.filter((project) => project.categories.includes(category) && !used.has(project.id))
+			.sort((a, b) => b.year - a.year || b.createdAt.localeCompare(a.createdAt))[0]
+		if (!pick) continue
+		used.add(pick.id)
+		slides.push({
+			tag: categoryLabel(category),
+			title: pick.name,
+			meta: pick.meta,
+			imageUrl: pick.imageUrl,
 		})
-		.filter((x): x is PortfolioSlide => Boolean(x))
+	}
+	return slides
 }
 
 function mapPageHero<T extends {heroImageUrl: string}>(
@@ -812,7 +858,7 @@ function mapPageHero<T extends {heroImageUrl: string}>(
 	const d = doc as T & {heroImage?: unknown}
 	return {
 		...defaults,
-		locationLabel: str((d as {locationLabel?: string}).locationLabel),
+		locationLabel: heroLocationEyebrow(str((d as {locationLabel?: string}).locationLabel)),
 		titleBefore: str((d as {titleBefore?: string}).titleBefore),
 		titleEmphasis: str((d as {titleEmphasis?: string}).titleEmphasis),
 		description: str((d as {description?: string}).description),
@@ -1337,7 +1383,7 @@ export function mapServicePageHero(doc: Record<string, unknown> | null): Service
 	const d = doc as ServicePageHeroContent
 	return {
 		isShowed: shown((d as {isShowed?: boolean}).isShowed, DEFAULT_SERVICE_PAGE_HERO.isShowed),
-		locationLabel: str(d.locationLabel),
+		locationLabel: heroLocationEyebrow(str(d.locationLabel)),
 		primaryCtaLabel: str(d.primaryCtaLabel),
 		primaryCtaLink: str(d.primaryCtaLink, '#contact'),
 		secondaryCtaLabel: str(d.secondaryCtaLabel),
@@ -1391,7 +1437,7 @@ export function mapServicePage(
 	return {
 		...base,
 		heroIsShowed: shown(d.heroIsShowed, true),
-		heroEyebrow: str(d.heroEyebrow),
+		heroEyebrow: heroLocationEyebrow(str(d.heroEyebrow)),
 		heroTitleBefore: str(d.heroTitleBefore, base.title),
 		heroTitleEmphasis: str(d.heroTitleEmphasis),
 		heroDescription: str(d.heroDescription, base.lead),
@@ -1540,7 +1586,7 @@ export async function getPortfolioProjects() {
 
 export async function getHomePortfolio() {
 	const rawProjects = await safeFetch(PORTFOLIO_PROJECTS_Q, [] as Record<string, unknown>[])
-	const featured = mapFeaturedSlides(rawProjects.slice().sort(bySortOrder))
+	const featured = latestProjectPerCategory(rawProjects)
 	const doc = await safeFetch(PORTFOLIO_HOME_Q, null)
 	return mapHomePortfolio(doc, featured)
 }

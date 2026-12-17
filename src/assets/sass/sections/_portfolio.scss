@@ -49,7 +49,7 @@
 .portfolio-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: 300px 300px;
+  grid-auto-rows: 300px;
   gap: 10px;
   margin: 0 var(--px);
 
@@ -57,8 +57,6 @@
     display: flex;
     min-width: 0;
   }
-
-  > li:first-child { grid-row: span 2; }
 
   > li > .port-card {
     width: 100%;
@@ -129,7 +127,6 @@
 
 @media (max-width: 1023px) {
   .portfolio-grid { display: flex; flex-direction: column; gap: 10px; }
-  .portfolio-grid > li:first-child { grid-row: unset; }
   .port-card { flex: none; width: 100%; aspect-ratio: 16/9; }
   .port-card-body { opacity: 1; }
   .portfolio-hero { min-height: 320px; }

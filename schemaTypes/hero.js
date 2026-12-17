@@ -16,7 +16,7 @@ export default defineType({
       name: 'locationLabel',
       title: 'Location label',
       type: 'string',
-      description: 'Small line above the headline (e.g. Victoria & Vancouver Island)',
+      description: 'Small line above the headline (e.g. Greater Victoria BC)',
     }),
     defineField({
       name: 'titleLine1',
