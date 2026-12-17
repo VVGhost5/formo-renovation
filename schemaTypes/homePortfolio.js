@@ -18,7 +18,7 @@ export default defineType({
       name: 'useFeaturedProjects',
       title: 'Use featured portfolio projects',
       type: 'boolean',
-      description: 'When enabled, shows Portfolio Projects marked “Featured on homepage” instead of manual cards below.',
+      description: 'When enabled, shows the latest project in each portfolio category instead of manual cards below.',
       initialValue: true,
     }),
     defineField({
