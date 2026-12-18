@@ -30,17 +30,20 @@ function cardPath(link: string | undefined): string {
 	return (link ?? '').split('#')[0].replace(/\/$/, '')
 }
 
-/** Keep Doors and Vehicle Lockout on the homepage row, using the local photos. */
+/**
+ * Keep Doors on the homepage services row, using the local photo.
+ * Vehicle lockout is omitted here: the row is renovation work, and the
+ * homepage already has a lockout banner below this section.
+ */
 export function withStaticServiceCards(content: HomeServicesContent): HomeServicesContent {
-	const cards: ServiceCard[] = content.cards.map((card) => {
-		if (cardPath(card.link) === '/services/doors') {
-			return {...card, imageUrl: doorServicePhoto.src, imagePosition: doorServicePhoto.cardPosition}
-		}
-		if (cardPath(card.link) === '/services/vehicle-lockout') {
-			return {...card, imageUrl: vehicleLockoutPhoto.cardSrc, imagePosition: vehicleLockoutPhoto.cardPosition}
-		}
-		return card
-	})
+	const cards: ServiceCard[] = content.cards
+		.filter((card) => cardPath(card.link) !== '/services/vehicle-lockout')
+		.map((card) => {
+			if (cardPath(card.link) === '/services/doors') {
+				return {...card, imageUrl: doorServicePhoto.src, imagePosition: doorServicePhoto.cardPosition}
+			}
+			return card
+		})
 
 	if (!cards.some((card) => cardPath(card.link) === '/services/doors')) {
 		cards.push({
@@ -48,15 +51,6 @@ export function withStaticServiceCards(content: HomeServicesContent): HomeServic
 			link: '/services/doors/',
 			imageUrl: doorServicePhoto.src,
 			imagePosition: doorServicePhoto.cardPosition,
-		})
-	}
-
-	if (!cards.some((card) => cardPath(card.link) === '/services/vehicle-lockout')) {
-		cards.push({
-			name: 'Vehicle Lockout',
-			link: '/services/vehicle-lockout/',
-			imageUrl: vehicleLockoutPhoto.cardSrc,
-			imagePosition: vehicleLockoutPhoto.cardPosition,
 		})
 	}
 
