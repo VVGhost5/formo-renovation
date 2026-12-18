@@ -6,3 +6,8 @@ SENTRY_ENVIRONMENT=development
 SENTRY_TRACES_SAMPLE_RATE=1
 # Uncomment to test the dev-site behaviour locally (contact form skips Brevo):
 # SITE_ENV=dev
+# Google Places API (New) key. The Formo Place ID is built in.
+# Copy this file to .dev.vars so `astro dev` can load reviews.
+# GOOGLE_PLACES_API_KEY=
+# Optional override. Must start with ChIJ. The g.page review code is not a Place ID.
+# GOOGLE_PLACE_ID=ChIJGYPDDJ88j28RBeZutjvMPmo

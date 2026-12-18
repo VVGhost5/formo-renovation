@@ -23,7 +23,6 @@ export type OrganizationJsonLd = {
 	foundingDate: string
 	contactPoint: Record<string, unknown>
 	sameAs?: string[]
-	aggregateRating?: Record<string, unknown>
 }
 
 /**
@@ -70,8 +69,6 @@ export function buildOrganizationJsonLd(opts?: {
 	telephone?: string
 	email?: string
 	sameAs?: string[]
-	reviewCount?: number
-	ratingValue?: number
 }): OrganizationJsonLd {
 	const telephone = (opts?.telephone ?? '+16729958850').replace(/\s+/g, '')
 	const email = opts?.email ?? 'info@formorenovations.com'
@@ -121,17 +118,6 @@ export function buildOrganizationJsonLd(opts?: {
 			},
 		},
 		...(opts?.sameAs?.length ? {sameAs: opts.sameAs} : {}),
-		...(opts?.reviewCount && opts.reviewCount > 0
-			? {
-					aggregateRating: {
-						'@type': 'AggregateRating',
-						ratingValue: String(opts.ratingValue ?? 5.0),
-						reviewCount: String(opts.reviewCount),
-						bestRating: '5',
-						worstRating: '1',
-					},
-				}
-			: {}),
 	}
 }
 
@@ -330,37 +316,6 @@ export function buildPortfolioJsonLd(projects: PortfolioProjectLd[]): object {
 				itemListElement: workItems,
 			},
 			...baImageObjects,
-		],
-	}
-}
-
-/** WebPage + AggregateRating on org — used on /reviews/ */
-export function buildReviewsPageJsonLd(opts: { reviewCount: number }): object {
-	return {
-		'@context': 'https://schema.org',
-		'@graph': [
-			{
-				'@type': 'WebPage',
-				'@id': `${SITE_URL}/reviews/#webpage`,
-				name: 'Client Reviews — Formo Renovations',
-				description:
-					'Read genuine client reviews from homeowners across Victoria and Vancouver Island, BC. Share your own experience with Formo Renovations.',
-				url: `${SITE_URL}/reviews/`,
-				isPartOf: { '@id': WEBSITE_ID },
-				breadcrumb: breadcrumb([{ name: 'Reviews', item: `${SITE_URL}/reviews/` }]),
-			},
-			{
-				'@type': 'GeneralContractor',
-				'@id': ORG_ID,
-				name: BRAND_NAME,
-				aggregateRating: {
-					'@type': 'AggregateRating',
-					ratingValue: '5.0',
-					reviewCount: String(opts.reviewCount > 0 ? opts.reviewCount : 8),
-					bestRating: '5',
-					worstRating: '1',
-				},
-			},
 		],
 	}
 }

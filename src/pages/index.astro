@@ -4,6 +4,7 @@ import TheNav             from '../components/vue/TheNav.vue'
 import SectionHero        from '../components/SectionHero.astro'
 import SectionNumbers     from '../components/SectionNumbers.astro'
 import SectionServices    from '../components/SectionServices.astro'
+import SectionLockout     from '../components/SectionLockout.astro'
 import SectionAbout       from '../components/SectionAbout.astro'
 import SectionPortfolio   from '../components/SectionPortfolio.astro'
 import SectionProcess     from '../components/SectionProcess.astro'
@@ -16,7 +17,6 @@ import {
 	getHomePageContent,
 	getServicesPage,
 	getPageMetadata,
-	getApprovedReviewsCount,
 	DEFAULT_HERO,
 	DEFAULT_HOME_NUMBERS,
 	DEFAULT_HOME_SERVICES,
@@ -63,13 +63,6 @@ try {
 	// use defaults
 }
 
-let reviewsCount = 0
-try {
-	reviewsCount = await getApprovedReviewsCount()
-} catch {
-	// non-critical
-}
-
 const SITE_URL = 'https://formorenovations.com'
 
 const sameAsUrls = [
@@ -109,7 +102,7 @@ const autoJsonLd = {
 			name: BRAND_NAME,
 			url: `${SITE_URL}/`,
 			description:
-				'Premium renovation and interior finishing solutions for homes across Victoria and Vancouver Island, BC.',
+				'Renovation contractor in Victoria, BC. Kitchens, bathrooms, bedrooms, and door installation, repair and replacement. Vehicle lockout assistance. Free estimates.',
 			inLanguage: 'en-CA',
 			publisher: {'@id': ORG_ID},
 			potentialAction: {
@@ -126,7 +119,6 @@ const autoJsonLd = {
 			telephone: home.site.phone,
 			email: home.site.email,
 			sameAs: sameAsUrls,
-			reviewCount: reviewsCount,
 		}),
 		{
 			'@type': 'FAQPage',
@@ -158,12 +150,17 @@ if (pageMeta.jsonLd) {
 }
 ---
 
-<Layout title="Formo Renovations — Design & Renovation Solutions" jsonLd={homepageJsonLd}>
+<Layout
+  title="Renovation Contractor Victoria, BC — Kitchens, Bathrooms & Doors | Formo"
+  description="Renovation contractor in Victoria, BC. Kitchens, bathrooms, bedrooms, and door installation, repair and replacement. Vehicle lockout assistance. Free estimates."
+  jsonLd={homepageJsonLd}
+>
   <TheNav client:load page="home" phone={home.site.phone} email={home.site.email} workingHours={home.site.workingHours} emailNote={home.site.emailNote} whatsapp={home.site.whatsapp} whatsappNote={home.site.whatsappNote} formPrivacyNotice={home.site.formPrivacyNotice} quickForm={home.site.quickForm} />
 
   {home.hero.isShowed && <SectionHero hero={home.hero} formPrivacyNotice={home.site.formPrivacyNotice} />}
   {home.numbers.isShowed && <SectionNumbers content={home.numbers} />}
   {home.services.isShowed && <SectionServices content={withStaticServiceCards(home.services)} />}
+  <SectionLockout phone={home.site.phone} />
   {home.about.isShowed && <SectionAbout content={home.about} />}
   {home.portfolio.isShowed && <SectionPortfolio content={home.portfolio} />}
   {home.process.isShowed && <SectionProcess content={home.process} />}
@@ -172,7 +169,6 @@ if (pageMeta.jsonLd) {
   {home.site.testimonialsIsShowed && (
     <TestimonialsSlider
       client:visible
-      items={home.testimonials}
       backgroundUrl={home.site.testimonialsBackgroundUrl}
     />
   )}

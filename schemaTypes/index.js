@@ -1,6 +1,5 @@
 import hero from './hero'
 import testimonial from './testimonial'
-import review from './review'
 import siteSettings from './siteSettings'
 import homeNumbers from './homeNumbers'
 import homeServices from './homeServices'
@@ -32,7 +31,6 @@ import aboutWhy from './aboutWhy'
 import aboutCert from './aboutCert'
 import contactsPage from './contactsPage'
 import doorsPage from './doorsPage'
-import reviewsPage from './reviewsPage'
 import metaData from './metadata'
 
 import statItem from './objects/statItem'
@@ -61,7 +59,6 @@ export const schemaTypes = [
   metaData,
   hero,
   testimonial,
-  review,
   siteSettings,
   homeNumbers,
   homeServices,
@@ -91,5 +88,4 @@ export const schemaTypes = [
   aboutCert,
   contactsPage,
   doorsPage,
-  reviewsPage,
 ]

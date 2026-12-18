@@ -15,4 +15,4 @@ This web application serves as the official platform for Formo Renovations. It i
 ## Optional
 
 - [About Us](https://formorenovations.com/about-us): Brand history of Formo Renovations, our team, and mission statement.
-- [Testimonials](https://formorenovations.com/reviews): Real client reviews and ratings of our work.
+- [Testimonials](https://formorenovations.com/#reviews): Real client reviews and ratings of our work.

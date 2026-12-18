@@ -77,7 +77,6 @@ export type SiteMetadataPageKey =
 	| 'aboutUs'
 	| 'services'
 	| 'portfolio'
-	| 'reviews'
 	| 'contacts'
 
 export type PageSeo = {
@@ -388,17 +387,6 @@ export type ServicesPageContent = PageHeroContent & {
 	faqItems: FaqItem[]
 }
 
-export type Review = {
-	_id: string
-	name: string
-	location: string
-	service: string
-	rating: number
-	comment: string
-	approved: boolean
-	_createdAt: string
-}
-
 export type ServiceDetail = {
 	_id: string
 	id: string
@@ -450,10 +438,6 @@ export type ServicePageContent = ServiceDetail & {
 }
 
 export type PortfolioPageContent = PageHeroContent & {stats: Stat[]}
-
-export type ReviewsPageContent = {
-	heroImageUrl: string
-}
 
 export type ContactsPageContent = {
 	eyebrow: string

@@ -1,57 +1,83 @@
 {
-  "name": "formo-renovation",
-  "main": "./sentry.server.config.ts",
-  "compatibility_date": "2026-04-15",
-  "compatibility_flags": ["nodejs_compat"],
-  "version_metadata": {
-    "binding": "CF_VERSION_METADATA"
-  },
-  "vars": {
-    "SENTRY_DSN": "https://a91a6bdb8023dd5447fbcd209e0aa70d@o4512520067350528.ingest.us.sentry.io/4512520090943488",
-    "SENTRY_ENVIRONMENT": "production",
-    "SENTRY_TRACES_SAMPLE_RATE": "0.1"
-  },
-  "assets": {
-    // Unknown URLs stay on the static 404 page, but /api/* must hit the Worker.
-    // Otherwise POST is rejected with 405 before contact.ts runs.
-    "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
-  },
-  "routes": [
-    {
-      "pattern": "formorenovations.com",
-      "custom_domain": true
-    }
-  ],
-
-  // Dev / staging deployment: a SEPARATE Worker (formo-renovation-dev) on its own
-  // hostname. Selected only by `CLOUDFLARE_ENV=dev astro build` (see deploy-dev.yml
-  // and `npm run deploy:dev`). Everything above is production and is not affected.
-  // Wrangler does not inherit vars/routes/bindings into an env, so they are declared here.
-  "env": {
-    "dev": {
-      "name": "formo-renovation-dev",
-      "vars": {
-        "SITE_ENV": "dev",
-        "SENTRY_DSN": "https://a91a6bdb8023dd5447fbcd209e0aa70d@o4512520067350528.ingest.us.sentry.io/4512520090943488",
-        "SENTRY_ENVIRONMENT": "dev",
-        "SENTRY_TRACES_SAMPLE_RATE": "1"
-      },
-      "version_metadata": {
-        "binding": "CF_VERSION_METADATA"
-      },
-      "assets": {
-        "not_found_handling": "404-page",
-        "run_worker_first": ["/api/*"]
-      },
-      // No Brevo secrets are set on this Worker; /api/contact is also short-circuited
-      // in code when SITE_ENV=dev.
-      "routes": [
-        {
-          "pattern": "dev.formorenovations.com",
-          "custom_domain": true
-        }
-      ]
-    }
-  }
+	"name": "formo-renovation",
+	"main": "./sentry.server.config.ts",
+	"compatibility_date": "2026-04-15",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"version_metadata": {
+		"binding": "CF_VERSION_METADATA"
+	},
+	"vars": {
+		"SENTRY_DSN": "https://a91a6bdb8023dd5447fbcd209e0aa70d@o4512520067350528.ingest.us.sentry.io/4512520090943488",
+		"SENTRY_ENVIRONMENT": "production",
+		"SENTRY_TRACES_SAMPLE_RATE": "0.1"
+	},
+	"kv_namespaces": [
+		// Run: wrangler kv namespace create GOOGLE_REVIEWS_KV
+		// Then replace the placeholder id below with the real namespace ID.
+		{
+			"binding": "GOOGLE_REVIEWS_KV",
+			"id": "8a6227333efc4e79b5eb8d7903ceef63"
+		}
+	],
+	"triggers": {
+		// 10:00 UTC = 02:00 PST (America/Vancouver, Nov–Mar).
+		// In PDT months (Mar–Nov) this fires at 03:00 local — acceptable.
+		"crons": [
+			"0 10 * * *"
+		]
+	},
+	"assets": {
+		// Unknown URLs stay on the static 404 page, but /api/* must hit the Worker.
+		// Otherwise POST is rejected with 405 before contact.ts runs.
+		"not_found_handling": "404-page",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"routes": [
+		{
+			"pattern": "formorenovations.com",
+			"custom_domain": true
+		}
+	],
+	// Dev / staging deployment: a SEPARATE Worker (formo-renovation-dev) on its own
+	// hostname. Selected only by `CLOUDFLARE_ENV=dev astro build` (see deploy-dev.yml
+	// and `npm run deploy:dev`). Everything above is production and is not affected.
+	// Wrangler does not inherit vars/routes/bindings into an env, so they are declared here.
+	"env": {
+		"dev": {
+			"name": "formo-renovation-dev",
+			"vars": {
+				"SITE_ENV": "dev",
+				"SENTRY_DSN": "https://a91a6bdb8023dd5447fbcd209e0aa70d@o4512520067350528.ingest.us.sentry.io/4512520090943488",
+				"SENTRY_ENVIRONMENT": "dev",
+				"SENTRY_TRACES_SAMPLE_RATE": "1"
+			},
+			"version_metadata": {
+				"binding": "CF_VERSION_METADATA"
+			},
+			// Reviews cache is omitted until a real dev namespace exists.
+			// Add kv_namespaces and triggers together, then set the API key:
+			//   wrangler kv namespace create GOOGLE_REVIEWS_KV --env dev
+			//   kv_namespaces: [{ "binding": "GOOGLE_REVIEWS_KV", "id": "<id>" }]
+			//   triggers: { "crons": ["0 10 * * *"] }
+			//   wrangler secret put GOOGLE_PLACES_API_KEY --env dev
+			"assets": {
+				"not_found_handling": "404-page",
+				"run_worker_first": [
+					"/api/*"
+				]
+			},
+			// No Brevo secrets are set on this Worker; /api/contact is also short-circuited
+			// in code when SITE_ENV=dev.
+			"routes": [
+				{
+					"pattern": "dev.formorenovations.com",
+					"custom_domain": true
+				}
+			]
+		}
+	}
 }

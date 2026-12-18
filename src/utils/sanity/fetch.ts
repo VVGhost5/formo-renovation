@@ -17,7 +17,6 @@ import {
 	DEFAULT_ABOUT_PAGE,
 	DEFAULT_CONTACTS_PAGE,
 	DEFAULT_DOORS_PAGE,
-	DEFAULT_REVIEWS_PAGE,
 	DEFAULT_HERO,
 	DEFAULT_HOME_ABOUT,
 	DEFAULT_HOME_BEFORE_AFTER_BANNER,
@@ -64,8 +63,6 @@ import type {
 	PortfolioPageContent,
 	PortfolioProject,
 	PortfolioSlide,
-	Review,
-	ReviewsPageContent,
 	ServiceDetail,
 	ServicePageContent,
 	ServicePageHeroContent,
@@ -363,19 +360,11 @@ const DOORS_PAGE_Q = defineQuery(`*[_id == "doorsPage"][0]{
   proofLinkLabel, proofLinkHref
 }`)
 
-const REVIEWS_PAGE_Q = defineQuery(`*[_id == "reviewsPage"][0]{
-  heroImage{ asset, alt }
-}`)
-
 const SERVICE_ORDER_Q = defineQuery(`*[_id == "servicesOrder"][0]{
   "items": items[]->{
     _id,
     _type
   }
-}`)
-
-const REVIEWS_Q = defineQuery(`*[_type == "review" && approved == true] | order(_createdAt desc){
-  _id, name, location, service, rating, comment, approved, _createdAt
 }`)
 
 const SERVICES_LIST_Q = defineQuery(`*[_type == "service"] | order(${SORT_ORDER} asc, _createdAt asc){
@@ -427,7 +416,6 @@ const METADATA_Q = defineQuery(`*[_id == "metaData"][0]{
   aboutUs{ ${PAGE_SEO_FIELDS} },
   services{ ${PAGE_SEO_FIELDS} },
   portfolio{ ${PAGE_SEO_FIELDS} },
-  reviews{ ${PAGE_SEO_FIELDS} },
   contacts{ ${PAGE_SEO_FIELDS} }
 }`)
 
@@ -708,19 +696,6 @@ export function mapTestimonial(doc: {
 		text: doc.quote.trim(),
 		initial: doc.initial?.trim().charAt(0).toUpperCase() || name.charAt(0).toUpperCase(),
 		rating: Math.min(5, Math.max(1, Math.round(doc.rating ?? 5))),
-	}
-}
-
-export function mapReviewToTestimonial(review: Review): TestimonialSlide | null {
-	if (!review.name || !review.comment) return null
-	const name = review.name.trim()
-	const meta = [review.location, review.service].map((v) => v?.trim()).filter(Boolean).join(' · ')
-	return {
-		name,
-		meta,
-		text: review.comment.trim(),
-		initial: name.charAt(0).toUpperCase(),
-		rating: Math.min(5, Math.max(1, Math.round(review.rating ?? 5))),
 	}
 }
 
@@ -1053,14 +1028,6 @@ export function mapAboutPage(doc: Record<string, unknown> | null): AboutPageCont
 		certDescription: str((d as {certDescription?: string}).certDescription),
 		certBadges,
 		guaranteeCards,
-	}
-}
-
-export function mapReviewsPage(doc: Record<string, unknown> | null): ReviewsPageContent {
-	if (!doc) return DEFAULT_REVIEWS_PAGE
-	const d = doc as ReviewsPageContent & {heroImage?: unknown}
-	return {
-		heroImageUrl: urlForImage(d.heroImage as never) ?? '',
 	}
 }
 
@@ -1511,7 +1478,6 @@ export function mapSiteMetadata(doc: Record<string, unknown> | null): Record<Sit
 		aboutUs: mapPageSeo(d?.aboutUs, DEFAULT_PAGE_SEO.aboutUs, defaultOgImageUrl),
 		services: mapPageSeo(d?.services, DEFAULT_PAGE_SEO.services, defaultOgImageUrl),
 		portfolio: mapPageSeo(d?.portfolio, DEFAULT_PAGE_SEO.portfolio, defaultOgImageUrl),
-		reviews: mapPageSeo(d?.reviews, DEFAULT_PAGE_SEO.reviews, defaultOgImageUrl),
 		contacts: mapPageSeo(d?.contacts, DEFAULT_PAGE_SEO.contacts, defaultOgImageUrl),
 	}
 }
@@ -1668,19 +1634,6 @@ export async function getDoorsPage() {
 	return mapDoorsPage(await safeFetch(DOORS_PAGE_Q, null))
 }
 
-export async function getReviewsPage() {
-	return mapReviewsPage(await safeFetch(REVIEWS_PAGE_Q, null))
-}
-
-export async function getReviews(): Promise<Review[]> {
-	return safeFetch(REVIEWS_Q, [] as Review[])
-}
-
-const REVIEWS_COUNT_Q = defineQuery(`count(*[_type == "review" && approved == true])`)
-export async function getApprovedReviewsCount(): Promise<number> {
-	return safeFetch(REVIEWS_COUNT_Q, 0)
-}
-
 export async function getSiteMetadata(): Promise<Record<SiteMetadataPageKey, PageSeo>> {
 	return mapSiteMetadata(await safeFetch(METADATA_Q, null))
 }
@@ -1700,7 +1653,6 @@ export async function getHomePageContent(): Promise<HomePageContent> {
 		process,
 		pricing,
 		contact,
-		testimonials,
 		beforeAfter,
 		beforeAfterBanner,
 		site,
@@ -1713,9 +1665,6 @@ export async function getHomePageContent(): Promise<HomePageContent> {
 		getHomeProcess(),
 		getHomePricing(),
 		getHomeContact(),
-		getReviews().then((reviews) =>
-			reviews.map(mapReviewToTestimonial).filter((t): t is TestimonialSlide => Boolean(t)),
-		),
 		getBeforeAfterSlides(),
 		getHomeBeforeAfterBanner(),
 		getSiteSettings(),
@@ -1729,7 +1678,7 @@ export async function getHomePageContent(): Promise<HomePageContent> {
 		process,
 		pricing,
 		contact,
-		testimonials,
+		testimonials: [], // testimonials are now fetched client-side from Google Places API
 		beforeAfter,
 		beforeAfterBanner,
 		site,

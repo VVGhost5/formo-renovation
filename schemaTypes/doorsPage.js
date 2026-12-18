@@ -369,7 +369,7 @@ export default defineType({
       ],
     }),
     defineField({name: 'proofLinkLabel', title: 'Proof link label', type: 'string', fieldset: 'process', initialValue: 'Meet our renovation clients'}),
-    defineField({name: 'proofLinkHref', title: 'Proof link', type: 'string', fieldset: 'process', initialValue: '/reviews/'}),
+    defineField({name: 'proofLinkHref', title: 'Proof link', type: 'string', fieldset: 'process', initialValue: '/#reviews'}),
   ],
   preview: {
     prepare() {

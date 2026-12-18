@@ -15,7 +15,6 @@ import type {
 	HomeServicesContent,
 	HeroContent,
 	PortfolioPageContent,
-	ReviewsPageContent,
 	ServiceDetail,
 	ServicesPageContent,
 	SiteSettingsContent,
@@ -96,9 +95,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsContent = {
 
 export const DEFAULT_PAGE_SEO: Record<SiteMetadataPageKey, PageSeo> = {
 	home: {
-		title: 'Formo Renovations — Design & Renovation Solutions',
+		title: 'Renovation Contractor Victoria, BC — Kitchens, Bathrooms & Doors | Formo',
 		description:
-			'Premium renovation and interior finishing solutions for homes across Victoria and Vancouver Island, BC.',
+			'Renovation contractor in Victoria, BC. Kitchens, bathrooms, bedrooms, and door installation, repair and replacement. Vehicle lockout assistance. Free estimates.',
 		ogImageUrl: null,
 		jsonLd: '',
 	},
@@ -120,13 +119,6 @@ export const DEFAULT_PAGE_SEO: Record<SiteMetadataPageKey, PageSeo> = {
 		title: 'Renovation Portfolio — Formo Projects in Victoria, BC',
 		description:
 			'Browse our completed renovation projects across Victoria and Vancouver Island, BC — kitchens, bathrooms, living rooms, and full apartment transformations.',
-		ogImageUrl: null,
-		jsonLd: '',
-	},
-	reviews: {
-		title: 'Client Reviews — Formo Renovations',
-		description:
-			'Read genuine client reviews from homeowners across Victoria and Vancouver Island, BC. Share your own experience with Formo Renovations.',
 		ogImageUrl: null,
 		jsonLd: '',
 	},
@@ -351,10 +343,6 @@ export const DEFAULT_ABOUT_PAGE: AboutPageContent = {
 	certDescription: '',
 	certBadges: [],
 	guaranteeCards: [],
-}
-
-export const DEFAULT_REVIEWS_PAGE: ReviewsPageContent = {
-	heroImageUrl: '',
 }
 
 export const DEFAULT_CONTACTS_PAGE: ContactsPageContent = {
@@ -639,7 +627,7 @@ export const DEFAULT_DOORS_PAGE: DoorsPageContent = {
 		{value: 'Victoria &\nVancouver Island', label: 'Our home. Our service area.'},
 	],
 	proofLinkLabel: 'Meet our renovation clients',
-	proofLinkHref: '/reviews/',
+	proofLinkHref: '/#reviews',
 }
 
 export const DEFAULT_SERVICE_PAGE_HERO: ServicePageHeroContent = {

@@ -1,0 +1,42 @@
+---
+import {vehicleLockoutPhoto} from '../utils/servicePhotos'
+
+interface Props {
+	phone?: string
+}
+
+const {phone} = Astro.props
+const tel = phone?.replace(/\D/g, '')
+---
+
+<section id="lockout" class="home-lockout" aria-labelledby="lockout-heading">
+  <div class="container">
+    <div class="home-lockout-card">
+      <div class="home-lockout-media">
+        <img
+          src={vehicleLockoutPhoto.cardSrc}
+          alt={vehicleLockoutPhoto.alt}
+          width="640"
+          height="480"
+          style="object-position: center 22%"
+          loading="lazy"
+        />
+      </div>
+      <div class="home-lockout-copy">
+        <div class="home-lockout-eyebrow">Additional service</div>
+        <h2 id="lockout-heading">Vehicle Lockout Assistance</h2>
+        <p>
+          Locked your keys inside your car? We provide mobile lockout assistance across Greater Victoria.
+          You get the price and an estimated arrival time before a technician is dispatched. Starts at $99 + GST.
+          Photo ID and proof you are authorized to access the vehicle are required.
+        </p>
+        <div class="home-lockout-actions">
+          <a class="btn-dark" href="/services/vehicle-lockout/">Request lockout help →</a>
+          {tel && tel.length >= 10 && (
+            <a class="btn-outline" href={`tel:${tel}`}>Call {phone}</a>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

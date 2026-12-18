@@ -22,6 +22,8 @@ export type FailureStage =
   | 'config'       // missing env / CMS configuration
   | 'recipient'    // notification email not set in Sanity
   | 'brevo'        // Brevo API returned a non-OK response
+  | 'places'       // Google Places API returned a non-OK response or the request threw
+  | 'kv'           // Cloudflare KV read or write failed
   | 'network'      // fetch threw (DNS / timeout / connection refused)
   | 'unknown'
 

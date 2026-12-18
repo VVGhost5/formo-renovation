@@ -28,8 +28,8 @@ export default defineType({
     pageSeoField(
       'home',
       'Homepage (/)',
-      'Formo Renovations — Design & Renovation Solutions',
-      'Premium renovation and interior finishing solutions for homes across Victoria and Vancouver Island, BC.',
+      'Renovation Contractor Victoria, BC — Kitchens, Bathrooms & Doors | Formo',
+      'Renovation contractor in Victoria, BC. Kitchens, bathrooms, bedrooms, and door installation, repair and replacement. Vehicle lockout assistance. Free estimates.',
     ),
     pageSeoField(
       'aboutUs',
@@ -48,12 +48,6 @@ export default defineType({
       'Portfolio (/portfolio)',
       'Renovation Portfolio — Formo Projects in Victoria, BC',
       'Browse our completed renovation projects across Victoria and Vancouver Island, BC — kitchens, bathrooms, living rooms, and full apartment transformations.',
-    ),
-    pageSeoField(
-      'reviews',
-      'Reviews (/reviews)',
-      'Client Reviews — Formo Renovations',
-      'Read genuine client reviews from homeowners across Victoria and Vancouver Island, BC. Share your own experience with Formo Renovations.',
     ),
     pageSeoField(
       'contacts',
