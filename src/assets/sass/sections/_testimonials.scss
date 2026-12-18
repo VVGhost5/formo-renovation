@@ -93,6 +93,7 @@
 .testi-slider-wrap {
   overflow: hidden;
   border-radius: var(--r-md);
+  touch-action: pan-y;
 }
 
 .testi-track {
@@ -100,6 +101,11 @@
   gap: 16px;
   transition: transform .45s cubic-bezier(.16, 1, .3, 1);
   will-change: transform;
+
+  &.is-dragging {
+    transition: none;
+    user-select: none;
+  }
 }
 
 .testi-card {

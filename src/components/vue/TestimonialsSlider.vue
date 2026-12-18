@@ -46,23 +46,146 @@ onUnmounted(() => {
 
 // ── Slider logic ───────────────────────────────────────────
 const current = ref(0)
+const sliderRef = ref<HTMLElement | null>(null)
+const dragging = ref(false)
+const dragX = ref(0)
 
 const maxIndex = computed(() => Math.max(0, reviews.value.length - visible.value))
 
 watch(visible, () => {
   if (current.value > maxIndex.value) current.value = maxIndex.value
+  gestureToken++
+  gesture = null
+  dragging.value = false
+  dragX.value = 0
 })
 
 const trackStyle = computed(() => {
   const gaps = Math.max(0, visible.value - 1)
   const cardWidth = `calc((100% - ${gaps * 16}px) / ${visible.value})`
   const offset    = `calc(${current.value} * (${cardWidth} + 16px))`
-  return { transform: `translateX(calc(-1 * ${offset}))` }
+  return { transform: `translateX(calc(-1 * ${offset} + ${dragX.value}px))` }
 })
 
 function prev() { if (current.value > 0) current.value-- }
 function next() { if (current.value < maxIndex.value) current.value++ }
 function goTo(i: number) { current.value = Math.min(i, maxIndex.value) }
+
+// Touch swipes the same index the arrow buttons use. A finger is required,
+// so a mouse on desktop still uses the buttons.
+const SWIPE_DISTANCE = 48
+const FLICK_VELOCITY = 0.45
+
+type Gesture = {
+  pointerId: number
+  startX: number
+  startY: number
+  lastX: number
+  lastT: number
+  velocity: number
+  axis: 'undecided' | 'x' | 'y'
+}
+
+let gesture: Gesture | null = null
+let gestureToken = 0
+
+function canSwipe() {
+  return reviews.value.length > visible.value
+}
+
+function onPointerDown(e: PointerEvent) {
+  if (!canSwipe() || e.pointerType !== 'touch' || e.button !== 0) return
+  const target = e.target instanceof Element ? e.target : null
+  if (target?.closest('a, button, input, textarea, select')) return
+
+  gestureToken++
+  dragging.value = false
+  dragX.value = 0
+  gesture = {
+    pointerId: e.pointerId,
+    startX: e.clientX,
+    startY: e.clientY,
+    lastX: e.clientX,
+    lastT: performance.now(),
+    velocity: 0,
+    axis: 'undecided',
+  }
+}
+
+function onPointerMove(e: PointerEvent) {
+  const active = gesture
+  if (!active || e.pointerId !== active.pointerId) return
+
+  const dx = e.clientX - active.startX
+  const dy = e.clientY - active.startY
+  const now = performance.now()
+  active.velocity = (e.clientX - active.lastX) / Math.max(1, now - active.lastT)
+  active.lastX = e.clientX
+  active.lastT = now
+
+  if (active.axis === 'undecided') {
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
+    active.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
+    if (active.axis === 'y') {
+      gesture = null
+      return
+    }
+    dragging.value = true
+    try {
+      sliderRef.value?.setPointerCapture(e.pointerId)
+    } catch {
+      // Capture can fail if the pointer already ended. The swipe still tracks while the finger stays on the cards.
+    }
+  }
+
+  if (active.axis !== 'x') return
+  const pastStart = current.value <= 0 && dx > 0
+  const pastEnd = current.value >= maxIndex.value && dx < 0
+  dragX.value = pastStart || pastEnd ? dx * 0.28 : dx
+}
+
+function settleGesture(advance: -1 | 0 | 1) {
+  const token = gestureToken
+  dragging.value = false
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (token !== gestureToken) return
+      dragX.value = 0
+      if (advance === 1) next()
+      else if (advance === -1) prev()
+    })
+  })
+}
+
+function onPointerUp(e: PointerEvent) {
+  const active = gesture
+  if (!active || e.pointerId !== active.pointerId) return
+
+  const dx = e.clientX - active.startX
+  const horizontal = active.axis === 'x'
+  const velocity = active.velocity
+  gesture = null
+
+  if (!horizontal) {
+    dragging.value = false
+    dragX.value = 0
+    return
+  }
+
+  const flickNext = velocity <= -FLICK_VELOCITY && dx < -12
+  const flickPrev = velocity >= FLICK_VELOCITY && dx > 12
+  const advance: -1 | 0 | 1 =
+    dx <= -SWIPE_DISTANCE || flickNext ? 1
+    : dx >= SWIPE_DISTANCE || flickPrev ? -1
+    : 0
+  settleGesture(advance)
+}
+
+function onPointerCancel(e: PointerEvent) {
+  if (!gesture || e.pointerId !== gesture.pointerId) return
+  gesture = null
+  settleGesture(0)
+}
 
 // ── Helpers ────────────────────────────────────────────────
 const bgStyle = computed(() =>
@@ -130,8 +253,21 @@ function initial(name: string): string {
       </div>
 
       <!-- Slider -->
-      <div v-else class="testi-slider-wrap">
-        <ul class="testi-track" :style="trackStyle" role="list">
+      <div
+        v-else
+        ref="sliderRef"
+        class="testi-slider-wrap"
+        @pointerdown="onPointerDown"
+        @pointermove="onPointerMove"
+        @pointerup="onPointerUp"
+        @pointercancel="onPointerCancel"
+      >
+        <ul
+          class="testi-track"
+          :class="{ 'is-dragging': dragging }"
+          :style="trackStyle"
+          role="list"
+        >
           <li
             v-for="(review, idx) in reviews"
             :key="`${review.authorName}-${idx}`"

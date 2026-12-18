@@ -16,8 +16,7 @@ const heroBg = bgStyle(content.heroImageUrl)
     <div class="process-hero-content">
       <div class="process-eyebrow">{content.eyebrow}</div>
       <h2 class="process-headline">
-        {content.headline}<br />
-        <em>{content.headlineEmphasis}</em>
+        {content.headline}{content.headline && content.headlineEmphasis ? ' ' : ''}<em>{content.headlineEmphasis}</em>
       </h2>
       <p class="process-desc">{content.description}</p>
     </div>
